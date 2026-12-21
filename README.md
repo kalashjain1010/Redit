@@ -1,38 +1,102 @@
+# Redit
 
+A Reddit clone built with Next.js, Chakra UI and Firebase. Users can sign up, create and join communities, post text and images, vote, and comment.
 
+## Features
 
-## Technology used
+- **Auth**: email/password sign-up and login, Google sign-in, password reset (Firebase Auth)
+- **Communities**: create a community (public / restricted / private), join and leave, member counts, community image for the creator
+- **Posts**: text posts with an optional image (Firebase Storage), per-community feed sorted by newest, delete your own posts
+- **Voting**: upvote / downvote / change / remove, with atomic counters and one vote per user per post
+- **Comments**: comment on posts, delete your own comments, comment counts
+- **Home feed**: posts from communities you've joined, or the top-voted posts when logged out
+- **Security rules**: Firestore and Storage rules that enforce ownership and keep vote and member counts consistent
 
-**Client:** React,Next.js,Chakra-UI Redux, Styled-Components
+## Tech stack
 
-**Server:** Firebase
+| Layer | Tools |
+| --- | --- |
+| Frontend | Next.js 14 (pages router), React 18, TypeScript |
+| UI | Chakra UI 2, Emotion, react-icons |
+| State | Recoil |
+| Backend | Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions |
 
+## Getting started
 
-## Run Locally
+### 1. Create a Firebase project
 
-Clone the project
+1. In the [Firebase console](https://console.firebase.google.com/) create a project and add a **Web app**.
+2. Enable **Authentication** with the *Email/Password* and *Google* providers.
+3. Create a **Cloud Firestore** database and a **Storage** bucket.
+
+### 2. Configure environment variables
+
+Copy `.env.example` to `.env.local` and fill in the values from *Project settings → Your apps → Web app*:
+
+| Variable | Example |
+| --- | --- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | `AIza...` |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `my-project.firebaseapp.com` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `my-project` |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | `my-project.firebasestorage.app` |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | `1234567890` |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | `1:1234567890:web:abc123` |
+
+These are Firebase web config values. They are public by design (they ship to the browser), so data protection comes from the security rules below.
+
+### 3. Deploy security rules and indexes
 
 ```bash
-  git clone https://github.com/kalashjain1010/Redit.git
+npm install -g firebase-tools
+firebase login
+firebase use --add            # select your project
+firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
 
-Go to the project directory
+### 4. (Optional) Deploy Cloud Functions
+
+`functions/` contains two triggers: one creates a `users/{uid}` doc on sign-up, the other deletes a post's comments when the post is deleted. Cloud Functions require the Blaze (pay-as-you-go) plan. The app works without them, but comments of deleted posts are not cleaned up.
 
 ```bash
-  cd Redit
+cd functions && npm install && cd ..
+firebase deploy --only functions
 ```
 
-Install dependencies
+### 5. Run locally
 
 ```bash
-  npm install
+git clone https://github.com/kalashjain1010/Redit.git
+cd Redit
+npm install
+npm run dev
 ```
 
-Start the server
+Open http://localhost:3000.
 
-```bash
-  npm run dev
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build (needs the env vars above) |
+| `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+
+## Deploying to Vercel
+
+1. Import the repo in [Vercel](https://vercel.com/new); the Next.js framework preset is detected automatically.
+2. Add the six `NEXT_PUBLIC_FIREBASE_*` variables under *Settings → Environment Variables*.
+3. Deploy, then add the Vercel domain to *Firebase console → Authentication → Settings → Authorized domains* so Google sign-in works.
+
+## Project structure
+
 ```
-
-also you need to make an account on firebase and update your local env file
-
+src/
+  atoms/       Recoil state (auth modal, communities, posts, directory)
+  components/  UI: Navbar, Community, Post, Modal, Layout
+  firebase/    Firebase client init and auth error messages
+  hooks/       useCommunityData, usePosts, useDirectory, useSelectFile
+  pages/       /, /r/[community], /r/[community]/submit, /r/[community]/comments/[pid]
+functions/     Cloud Functions (user doc creation, comment cleanup)
+firestore.rules, storage.rules, firestore.indexes.json
+```
