@@ -11,7 +11,7 @@ import {
 } from "firebase/firestore";
 import { deleteObject, ref } from "firebase/storage";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { authModalState } from "../atoms/authModalAtom";
 import { Community, communityState } from "../atoms/communitiesAtom";
 import { Post, postState, PostState, PostVote } from "../atoms/postsAtom";
@@ -51,12 +51,12 @@ const applyVoteToState = (
 
 const usePosts = (communityData?: Community) => {
   const [user, loadingUser] = useAuthState(auth);
-  const [postStateValue, setPostStateValue] = useRecoilState(postState);
-  const setAuthModalState = useSetRecoilState(authModalState);
+  const [postStateValue, setPostStateValue] = useAtom(postState);
+  const setAuthModalState = useSetAtom(authModalState);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  const communityStateValue = useRecoilValue(communityState);
+  const communityStateValue = useAtomValue(communityState);
   const votesInFlight = useRef(new Set<string>());
 
   const onSelectPost = (post: Post, postIdx: number) => {

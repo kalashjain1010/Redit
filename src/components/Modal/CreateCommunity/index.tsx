@@ -18,7 +18,7 @@ import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
 import { useRouter } from "next/router";
 import { BsFillEyeFill, BsFillPersonFill } from "react-icons/bs";
 import { HiLockClosed } from "react-icons/hi";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 import { communityState } from "../../../atoms/communitiesAtom";
 import { firestore } from "../../../firebase/clientApp";
 import ModalWrapper from "../ModalWrapper";
@@ -34,7 +34,7 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
   handleClose,
   userId,
 }) => {
-  const setSnippetState = useSetRecoilState(communityState);
+  const setSnippetState = useSetAtom(communityState);
   const [name, setName] = useState("");
   const [charsRemaining, setCharsRemaining] = useState(21);
   const [nameError, setNameError] = useState("");

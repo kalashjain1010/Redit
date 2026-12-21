@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import type { GetServerSidePropsContext, NextPage } from "next";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilState } from "recoil";
+import { useAtom } from "jotai";
 import safeJsonStringify from "safe-json-stringify";
 import { Community, communityState } from "../../../atoms/communitiesAtom";
 import About from "../../../components/Community/About";
@@ -21,7 +21,7 @@ const CommunityPage: NextPage<CommunityPageProps> = ({ communityData }) => {
   const [user, loadingUser] = useAuthState(auth);
 
   const [communityStateValue, setCommunityStateValue] =
-    useRecoilState(communityState);
+    useAtom(communityState);
 
   // useEffect(() => {
   //   // First time the user has navigated to this community page during session - add to cache

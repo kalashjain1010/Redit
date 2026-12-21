@@ -2,7 +2,7 @@ import React from "react";
 import { Box, Flex, Image } from "@chakra-ui/react";
 import { User } from "firebase/auth";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 import {
   defaultMenuItem,
   directoryMenuState,

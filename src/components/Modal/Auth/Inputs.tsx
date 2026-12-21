@@ -1,6 +1,6 @@
 import { Flex } from "@chakra-ui/react";
 import React from "react";
-import { useRecoilState, useRecoilValue } from "recoil";
+import { useAtom, useAtomValue } from "jotai";
 import { authModalState, ModalView } from "../../../atoms/authModalAtom";
 import Login from "./Login";
 import SignUp from "./SignUp";
@@ -10,7 +10,7 @@ type AuthInputsProps = {
 };
 
 const AuthInputs: React.FC<AuthInputsProps> = ({ toggleView }) => {
-  const modalState = useRecoilValue(authModalState);
+  const modalState = useAtomValue(authModalState);
 
   return (
     <Flex direction="column" alignItems="center" width="100%" mt={4}>

@@ -3,18 +3,18 @@ import { Flex, Icon, MenuDivider, MenuItem } from "@chakra-ui/react";
 import { signOut } from "firebase/auth";
 import { CgProfile } from "react-icons/cg";
 import { MdOutlineLogin } from "react-icons/md";
-import { useResetRecoilState } from "recoil";
-import { communityState } from "../../../../atoms/communitiesAtom";
+import { useSetAtom } from "jotai";
+import { communityState, defaultCommunityState } from "../../../../atoms/communitiesAtom";
 import { auth } from "../../../../firebase/clientApp";
 
 type UserListProps = {};
 
 const UserList: React.FC<UserListProps> = () => {
-  const resetCommunityState = useResetRecoilState(communityState);
+  const setCommunityState = useSetAtom(communityState);
 
   const logout = async () => {
     await signOut(auth);
-    resetCommunityState();
+    setCommunityState(defaultCommunityState);
   };
 
   return (

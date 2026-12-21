@@ -22,7 +22,7 @@ import { BiPoll } from "react-icons/bi";
 import { BsLink45Deg, BsMic } from "react-icons/bs";
 import { IoDocumentText, IoImageOutline } from "react-icons/io5";
 import { AiFillCloseCircle } from "react-icons/ai";
-import { useRecoilState, useSetRecoilState } from "recoil";
+import { useAtom, useSetAtom } from "jotai";
 import { firestore, storage } from "../../../firebase/clientApp";
 import TabItemss from "./TabItemss";
 import { postState } from "../../../atoms/postsAtom";
@@ -79,7 +79,7 @@ const NewPostForm: React.FC<NewPostFormProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  const setPostItems = useSetRecoilState(postState);
+  const setPostItems = useSetAtom(postState);
 
   const handleCreatePost = async () => {
     setLoading(true);

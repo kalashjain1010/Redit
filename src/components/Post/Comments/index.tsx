@@ -19,7 +19,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 import { authModalState } from "../../../atoms/authModalAtom";
 import { Post, postState } from "../../../atoms/postsAtom";
 import { firestore } from "../../../firebase/clientApp";
@@ -39,11 +39,11 @@ const Comments: React.FC<CommentsProps> = ({
 }) => {
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState<Comment[]>([]);
-  const [commentFetchLoading, setCommentFetchLoading] = useState(false);
+  const [commentFetchLoading, setCommentFetchLoading] = useState(true);
   const [commentCreateLoading, setCommentCreateLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState("");
-  const setAuthModalState = useSetRecoilState(authModalState);
-  const setPostState = useSetRecoilState(postState);
+  const setAuthModalState = useSetAtom(authModalState);
+  const setPostState = useSetAtom(postState);
 
   const onCreateComment = async (comment: string) => {
     if (!user) {
@@ -143,29 +143,24 @@ const Comments: React.FC<CommentsProps> = ({
     [setComments, setPostState]
   );
 
-  const getPostComments = async () => {
-    try {
-      const commentsQuery = query(
-        collection(firestore, "comments"),
-        where("postId", "==", selectedPost.id),
-        orderBy("createdAt", "desc")
-      );
-      const commentDocs = await getDocs(commentsQuery);
-      const comments = commentDocs.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setComments(comments as Comment[]);
-    } catch (error: any) {
-      console.error("getPostComments error", error.message);
-    }
-    setCommentFetchLoading(false);
-  };
-
   useEffect(() => {
-
-    getPostComments();
-  }, []);
+    const commentsQuery = query(
+      collection(firestore, "comments"),
+      where("postId", "==", selectedPost.id),
+      orderBy("createdAt", "desc")
+    );
+    getDocs(commentsQuery)
+      .then((commentDocs) =>
+        setComments(
+          commentDocs.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          })) as Comment[]
+        )
+      )
+      .catch((error) => console.error("getPostComments error", error.message))
+      .finally(() => setCommentFetchLoading(false));
+  }, [selectedPost.id]);
 
   return (
     <Box bg="white" p={2} borderRadius="0px 0px 4px 4px">

@@ -10,7 +10,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { useRecoilState, useSetRecoilState } from "recoil";
+import { useAtom, useSetAtom } from "jotai";
 import { authModalState } from "../../atoms/authModalAtom";
 import { Community } from "../../atoms/communitiesAtom";
 import { firestore } from "../../firebase/clientApp";
@@ -35,7 +35,7 @@ const Posts: React.FC<PostsProps> = ({
    * PART OF INITIAL SOLUTION BEFORE CUSTOM HOOK
    */
   const [loading, setLoading] = useState(false);
-  // const setAuthModalState = useSetRecoilState(authModalState);
+  // const setAuthModalState = useSetAtom(authModalState);
   const router = useRouter();
 
   const { postStateValue, setPostStateValue, onVote, onDeletePost } = usePosts(
@@ -177,6 +177,32 @@ const Posts: React.FC<PostsProps> = ({
     router.push(`/r/${communityData?.id!}/comments/${post.id}`);
   };
 
+  const getPosts = async () => {
+
+    setLoading(true);
+    try {
+      const postsQuery = query(
+        collection(firestore, "posts"),
+        where("communityId", "==", communityData?.id!),
+        orderBy("createdAt", "desc")
+      );
+      const postDocs = await getDocs(postsQuery);
+      const posts = postDocs.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      setPostStateValue((prev) => ({
+        ...prev,
+        posts: posts as Post[],
+        postsCache: {
+          ...prev.postsCache,
+          [communityData?.id!]: posts as Post[],
+        },
+        postUpdateRequired: false,
+      }));
+    } catch (error: any) {
+      console.error("getPosts error", error.message);
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
     if (
       postStateValue.postsCache[communityData?.id!] &&
@@ -189,6 +215,7 @@ const Posts: React.FC<PostsProps> = ({
       return;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- shared post state follows the community being viewed
     getPosts();
     /**
      * REAL-TIME POST LISTENER
@@ -221,31 +248,7 @@ const Posts: React.FC<PostsProps> = ({
     // return () => unsubscribe();
   }, [communityData, postStateValue.postUpdateRequired]);
 
-  const getPosts = async () => {
 
-    setLoading(true);
-    try {
-      const postsQuery = query(
-        collection(firestore, "posts"),
-        where("communityId", "==", communityData?.id!),
-        orderBy("createdAt", "desc")
-      );
-      const postDocs = await getDocs(postsQuery);
-      const posts = postDocs.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      setPostStateValue((prev) => ({
-        ...prev,
-        posts: posts as Post[],
-        postsCache: {
-          ...prev.postsCache,
-          [communityData?.id!]: posts as Post[],
-        },
-        postUpdateRequired: false,
-      }));
-    } catch (error: any) {
-      console.error("getPosts error", error.message);
-    }
-    setLoading(false);
-  };
 
 
   return (

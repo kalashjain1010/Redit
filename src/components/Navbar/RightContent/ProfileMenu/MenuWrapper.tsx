@@ -11,7 +11,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilState } from "recoil";
+import { useAtom } from "jotai";
 import { authModalState } from "../../../../atoms/authModalAtom";
 import { auth } from "../../../../firebase/clientApp";
 
@@ -25,7 +25,7 @@ import { IoSparkles } from "react-icons/io5";
 type MenuWrapperProps = {};
 
 const MenuWrapper: React.FC<MenuWrapperProps> = () => {
-  const [authModal, setModalState] = useRecoilState(authModalState);
+  const [authModal, setModalState] = useAtom(authModalState);
   const [user] = useAuthState(auth);
   return (
     <Menu>

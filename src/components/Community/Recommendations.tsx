@@ -21,32 +21,28 @@ type RecommendationsProps = {};
 
 const Recommendations: React.FC<RecommendationsProps> = () => {
   const [communities, setCommunities] = useState<Community[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { communityStateValue, onJoinLeaveCommunity } = useCommunityData();
 
-  const getCommunityRecommendations = async () => {
-    setLoading(true);
-    try {
-      const communityQuery = query(
-        collection(firestore, "communities"),
-        orderBy("numberOfMembers", "desc"),
-        limit(5)
-      );
-      const communityDocs = await getDocs(communityQuery);
-      const communities = communityDocs.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Community[];
-
-      setCommunities(communities);
-    } catch (error: any) {
-      console.error("getCommunityRecommendations error", error.message);
-    }
-    setLoading(false);
-  };
-
   useEffect(() => {
-    getCommunityRecommendations();
+    const communityQuery = query(
+      collection(firestore, "communities"),
+      orderBy("numberOfMembers", "desc"),
+      limit(5)
+    );
+    getDocs(communityQuery)
+      .then((communityDocs) =>
+        setCommunities(
+          communityDocs.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          })) as Community[]
+        )
+      )
+      .catch((error) =>
+        console.error("getCommunityRecommendations error", error.message)
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   return (

@@ -3,7 +3,7 @@ import { Box, Flex, Icon, MenuItem, Text } from "@chakra-ui/react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { FaReddit } from "react-icons/fa";
 import { GrAdd } from "react-icons/gr";
-import { useRecoilValue } from "recoil";
+import { useAtomValue } from "jotai";
 import { communityState } from "../../../atoms/communitiesAtom";
 import { auth } from "../../../firebase/clientApp";
 import CreateCommunityModal from "../../Modal/CreateCommunity";
@@ -16,7 +16,7 @@ type CommunitiesProps = {
 const Communities: React.FC<CommunitiesProps> = ({ menuOpen }) => {
   const [user] = useAuthState(auth);
   const [open, setOpen] = useState(false);
-  const mySnippets = useRecoilValue(communityState).mySnippets;
+  const mySnippets = useAtomValue(communityState).mySnippets;
 
   return (
     <>

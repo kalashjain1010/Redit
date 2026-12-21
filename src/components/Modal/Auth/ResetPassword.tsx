@@ -4,14 +4,14 @@ import { useSendPasswordResetEmail } from "react-firebase-hooks/auth";
 import { BsDot, BsReddit } from "react-icons/bs";
 import { authModalState, ModalView } from "../../../atoms/authModalAtom";
 import { auth } from "../../../firebase/clientApp";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 
 type ResetPasswordProps = {
   toggleView: (view: ModalView) => void;
 };
 
 const ResetPassword: React.FC<ResetPasswordProps> = ({ toggleView }) => {
-  const setAuthModalState = useSetRecoilState(authModalState);
+  const setAuthModalState = useSetAtom(authModalState);
   const [email, setEmail] = useState("");
   const [success, setSuccess] = useState(false);
   const [sendPasswordResetEmail, sending, error] =

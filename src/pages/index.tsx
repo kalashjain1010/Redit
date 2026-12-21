@@ -14,7 +14,7 @@ import {
 import type { NextPage } from "next";
 import { useRouter } from "next/router";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilValue } from "recoil";
+import { useAtomValue } from "jotai";
 import { communityState } from "../atoms/communitiesAtom";
 import { Post, PostVote } from "../atoms/postsAtom";
 import CreatePostLink from "../components/Community/CreatePostLink";
@@ -38,7 +38,7 @@ const Home: NextPage = () => {
     loading,
     setLoading,
   } = usePosts();
-  const communityStateValue = useRecoilValue(communityState);
+  const communityStateValue = useAtomValue(communityState);
 
   const getUserHomePosts = async () => {
     setLoading(true);

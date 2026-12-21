@@ -1,10 +1,8 @@
-import { FlatCompat } from "@eslint/eslintrc";
-
-const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
+import nextVitals from "eslint-config-next/core-web-vitals";
 
 const config = [
   { ignores: [".next/**", "functions/**", "next-env.d.ts"] },
-  ...compat.extends("next/core-web-vitals"),
+  ...nextVitals,
   { rules: { "no-console": "off" } },
 ];
 

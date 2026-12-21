@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { doc, getDoc, increment, runTransaction } from "firebase/firestore";
 import { useRouter } from "next/router";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilState, useSetRecoilState } from "recoil";
+import { useAtom, useSetAtom } from "jotai";
 import { authModalState } from "../atoms/authModalAtom";
 import {
   Community,
@@ -18,25 +18,10 @@ const useCommunityData = (ssrCommunityData?: boolean) => {
   const [user] = useAuthState(auth);
   const router = useRouter();
   const [communityStateValue, setCommunityStateValue] =
-    useRecoilState(communityState);
-  const setAuthModalState = useSetRecoilState(authModalState);
+    useAtom(communityState);
+  const setAuthModalState = useSetAtom(authModalState);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!user) {
-      // Don't leak the previous user's memberships after logout
-      setCommunityStateValue((prev) => ({
-        ...prev,
-        mySnippets: [],
-        initSnippetsFetched: false,
-      }));
-      return;
-    }
-    if (communityStateValue.mySnippets.length) return;
-
-    getSnippets();
-  }, [user]);
 
   const getSnippets = async () => {
     setLoading(true);
@@ -54,6 +39,24 @@ const useCommunityData = (ssrCommunityData?: boolean) => {
     }
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (!user) {
+      // Don't leak the previous user's memberships after logout
+      setCommunityStateValue((prev) => ({
+        ...prev,
+        mySnippets: [],
+        initSnippetsFetched: false,
+      }));
+      return;
+    }
+    if (communityStateValue.mySnippets.length) return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- shared community state follows the signed-in user
+    getSnippets();
+  }, [user]);
+
+
 
   const getCommunityData = async (communityId: string) => {
     // setLoading(true);
@@ -209,6 +212,7 @@ const useCommunityData = (ssrCommunityData?: boolean) => {
       const communityData = communityStateValue.currentCommunity;
 
       if (!communityData.id) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- shared community state follows the route
         getCommunityData(community as string);
         return;
       }

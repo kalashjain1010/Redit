@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Button, Flex, Icon, Stack, Text } from "@chakra-ui/react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { FaReddit } from "react-icons/fa";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 import { authModalState } from "../../atoms/authModalAtom";
 import { auth } from "../../firebase/clientApp";
 import useDirectory from "../../hooks/useDirectory";
@@ -10,7 +10,7 @@ import CreateCommunityModal from "../Modal/CreateCommunity";
 
 const PersonalHome: React.FC = () => {
   const [user] = useAuthState(auth);
-  const setAuthModalState = useSetRecoilState(authModalState);
+  const setAuthModalState = useSetAtom(authModalState);
   const { toggleMenuOpen } = useDirectory();
   const [creating, setCreating] = useState(false);
   const signedIn = (action: () => void) => () =>
