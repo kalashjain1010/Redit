@@ -66,7 +66,13 @@ const CommunityPage: NextPage<CommunityPageProps> = ({ communityData }) => {
         </>
         {/* Right Content */}
         <>
-          <About communityData={communityData} />
+          <About
+            communityData={
+              communityStateValue.currentCommunity?.id === communityData.id
+                ? communityStateValue.currentCommunity
+                : communityData
+            }
+          />
         </>
       </PageContentLayout>
     </>
@@ -95,7 +101,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       },
     };
   } catch (error) {
-    // Could create error page here
     console.log("getServerSideProps error - [community]", error);
+    return { props: { communityData: "" } };
   }
 }

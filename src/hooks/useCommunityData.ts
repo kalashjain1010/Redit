@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { doc, getDoc, increment, writeBatch } from "firebase/firestore";
+import { doc, getDoc, increment, runTransaction } from "firebase/firestore";
 import { useRouter } from "next/router";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useRecoilState, useSetRecoilState } from "recoil";
@@ -24,7 +24,16 @@ const useCommunityData = (ssrCommunityData?: boolean) => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!user || !!communityStateValue.mySnippets.length) return;
+    if (!user) {
+      // Don't leak the previous user's memberships after logout
+      setCommunityStateValue((prev) => ({
+        ...prev,
+        mySnippets: [],
+        initSnippetsFetched: false,
+      }));
+      return;
+    }
+    if (communityStateValue.mySnippets.length) return;
 
     getSnippets();
   }, [user]);
@@ -96,36 +105,55 @@ const useCommunityData = (ssrCommunityData?: boolean) => {
     joinCommunity(community);
   };
 
-  const joinCommunity = async (community: Community) => {
-    console.log("JOINING COMMUNITY: ", community.id);
-    try {
-      const batch = writeBatch(firestore);
+  const adjustMemberCount = (communityId: string, delta: number) => {
+    setCommunityStateValue((prev) =>
+      prev.currentCommunity.id === communityId
+        ? {
+            ...prev,
+            currentCommunity: {
+              ...prev.currentCommunity,
+              numberOfMembers: prev.currentCommunity.numberOfMembers + delta,
+            },
+          }
+        : prev
+    );
+  };
 
+  // Transactions make the member count change only when the snippet
+  // actually changes, so a stale "Join"/"Joined" button can't skew it.
+  const joinCommunity = async (community: Community) => {
+    try {
+      const snippetRef = doc(
+        firestore,
+        `users/${user?.uid}/communitySnippets`,
+        community.id
+      );
       const newSnippet: CommunitySnippet = {
         communityId: community.id,
         imageURL: community.imageURL || "",
       };
-      batch.set(
-        doc(
-          firestore,
-          `users/${user?.uid}/communitySnippets`,
-          community.id // will for sure have this value at this point
-        ),
-        newSnippet
-      );
 
-      batch.update(doc(firestore, "communities", community.id), {
-        numberOfMembers: increment(1),
+      const joined = await runTransaction(firestore, async (transaction) => {
+        const snippetDoc = await transaction.get(snippetRef);
+        if (snippetDoc.exists()) return false;
+
+        transaction.set(snippetRef, newSnippet);
+        transaction.update(doc(firestore, "communities", community.id), {
+          numberOfMembers: increment(1),
+        });
+        return true;
       });
 
-      // perform batch writes
-      await batch.commit();
-
-      // Add current community to snippet
       setCommunityStateValue((prev) => ({
         ...prev,
-        mySnippets: [...prev.mySnippets, newSnippet],
+        mySnippets: [
+          ...prev.mySnippets.filter(
+            (item) => item.communityId !== community.id
+          ),
+          newSnippet,
+        ],
       }));
+      if (joined) adjustMemberCount(community.id, 1);
     } catch (error) {
       console.log("joinCommunity error", error);
     }
@@ -134,17 +162,21 @@ const useCommunityData = (ssrCommunityData?: boolean) => {
 
   const leaveCommunity = async (communityId: string) => {
     try {
-      const batch = writeBatch(firestore);
-
-      batch.delete(
-        doc(firestore, `users/${user?.uid}/communitySnippets/${communityId}`)
+      const snippetRef = doc(
+        firestore,
+        `users/${user?.uid}/communitySnippets/${communityId}`
       );
 
-      batch.update(doc(firestore, "communities", communityId), {
-        numberOfMembers: increment(-1),
-      });
+      const left = await runTransaction(firestore, async (transaction) => {
+        const snippetDoc = await transaction.get(snippetRef);
+        if (!snippetDoc.exists()) return false;
 
-      await batch.commit();
+        transaction.delete(snippetRef);
+        transaction.update(doc(firestore, "communities", communityId), {
+          numberOfMembers: increment(-1),
+        });
+        return true;
+      });
 
       setCommunityStateValue((prev) => ({
         ...prev,
@@ -152,6 +184,7 @@ const useCommunityData = (ssrCommunityData?: boolean) => {
           (item) => item.communityId !== communityId
         ),
       }));
+      if (left) adjustMemberCount(communityId, -1);
     } catch (error) {
       console.log("leaveCommunity error", error);
     }

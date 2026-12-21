@@ -65,14 +65,14 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
       await runTransaction(firestore, async (transaction) => {
         const communityDoc = await transaction.get(communityDocRef);
         if (communityDoc.exists()) {
-          throw new Error(`Sorry, /r${name} is taken. Try another.`);
+          throw new Error(`Sorry, r/${name} is taken. Try another.`);
         }
 
         transaction.set(communityDocRef, {
           creatorId: userId,
           createdAt: serverTimestamp(),
           numberOfMembers: 1,
-          privacyType: "public",
+          privacyType: communityType,
         });
 
         transaction.set(
@@ -86,13 +86,18 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
     } catch (error: any) {
       console.log("Transaction error", error);
       setNameError(error.message);
+      setLoading(false);
+      return;
     }
     setSnippetState((prev) => ({
       ...prev,
-      mySnippets: [],
+      mySnippets: [
+        ...prev.mySnippets,
+        { communityId: name, isModerator: true },
+      ],
     }));
     handleClose();
-    router.push(`r/${name}`);
+    router.push(`/r/${name}`);
     setLoading(false);
   };
 
