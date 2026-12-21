@@ -44,6 +44,7 @@ const Directory: React.FC = () => {
                       borderRadius="full"
                       boxSize="24px"
                       src={directoryState.selectedMenuItem.imageURL}
+                      alt=""
                       mr={2}
                     />
                   ) : (

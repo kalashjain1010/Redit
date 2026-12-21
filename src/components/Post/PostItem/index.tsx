@@ -134,6 +134,7 @@ const PostItem: React.FC<PostItemContentProps> = ({
                       borderRadius="full"
                       boxSize="18px"
                       src={post.communityImageURL}
+                      alt=""
                       mr={2}
                     />
                   ) : (

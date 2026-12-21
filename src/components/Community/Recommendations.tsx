@@ -118,6 +118,7 @@ const Recommendations: React.FC<RecommendationsProps> = () => {
                             borderRadius="full"
                             boxSize="28px"
                             src={item.imageURL}
+                            alt=""
                             mr={2}
                           />
                         ) : (
