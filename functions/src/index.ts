@@ -7,30 +7,25 @@ const db = admin.firestore();
 export const createUserDocument = functions.auth
   .user()
   .onCreate(async (user) => {
-    db.collection("users")
+    await db
+      .collection("users")
       .doc(user.uid)
       .set(JSON.parse(JSON.stringify(user)));
   });
 
 export const deletePostComments = functions.firestore
-  .document(`posts/{postId}`)
+  .document("posts/{postId}")
   .onDelete(async (snap) => {
-    const postId = snap.id;
-    console.log("HERE IS POST ID", postId);
-
-    admin
-      .firestore()
+    const comments = await db
       .collection("comments")
-      .get()
-      .then((snapshot) => {
-        snapshot.forEach((doc) => {
-          if (doc.data().postId === postId) {
-            console.log("DELETING COMMENT: ", doc.id, doc.data().text);
-            doc.ref.delete();
-          }
-        });
-      })
-      .catch((error) => {
-        console.log("Error deleting post comments");
-      });
+      .where("postId", "==", snap.id)
+      .get();
+
+    // Batches are capped at 500 writes
+    const docs = comments.docs;
+    for (let i = 0; i < docs.length; i += 500) {
+      const batch = db.batch();
+      docs.slice(i, i + 500).forEach((doc) => batch.delete(doc.ref));
+      await batch.commit();
+    }
   });
