@@ -16,7 +16,7 @@ A Reddit clone built with Next.js, Chakra UI and Firebase. Users can sign up, cr
 
 | Layer | Tools |
 | --- | --- |
-| Frontend | Next.js 14 (pages router), React 18, TypeScript |
+| Frontend | Next.js 15 (pages router), React 18, TypeScript |
 | UI | Chakra UI 2, Emotion, react-icons |
 | State | Recoil |
 | Backend | Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions |
@@ -73,14 +73,29 @@ npm run dev
 
 Open http://localhost:3000.
 
+### Local development without a Firebase project
+
+The [Firebase emulators](https://firebase.google.com/docs/emulator-suite) need Java 11 or newer. Put this in `.env.local`:
+
+```bash
+NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true
+NEXT_PUBLIC_FIREBASE_API_KEY=demo-key
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-reddit
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=demo-reddit.appspot.com
+```
+
+Then run `npm run emulators` (Auth on :9099, Firestore on :8088, Storage on :9199, using the rules in this repo) alongside `npm run dev`. The Cloud Functions aren't emulated, so user profile documents and post cleanup on delete don't run locally.
+
 ## Scripts
 
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start the dev server |
-| `npm run build` | Production build (needs the env vars above) |
+| `npm run build` | Production build (builds without env vars; Firebase calls fail until they are set) |
 | `npm start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm run emulators` | Start the Auth, Firestore and Storage emulators |
 
 ## Deploying to Vercel
 
