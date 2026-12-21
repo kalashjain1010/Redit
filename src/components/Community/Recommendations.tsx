@@ -37,11 +37,10 @@ const Recommendations: React.FC<RecommendationsProps> = () => {
         id: doc.id,
         ...doc.data(),
       })) as Community[];
-      console.log("HERE ARE COMS", communities);
 
       setCommunities(communities);
     } catch (error: any) {
-      console.log("getCommunityRecommendations error", error.message);
+      console.error("getCommunityRecommendations error", error.message);
     }
     setLoading(false);
   };

@@ -84,7 +84,7 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
         );
       });
     } catch (error: any) {
-      console.log("Transaction error", error);
+      console.error("Transaction error", error);
       setNameError(error.message);
       setLoading(false);
       return;

@@ -29,7 +29,6 @@ const CreateCommmunityPostPage: NextPage = () => {
     }
   }, [user, loadingUser, communityStateValue.currentCommunity]);
 
-  console.log("HERE IS USER", user, loadingUser);
 
   return (
     <PageContentLayout maxWidth="1060px">

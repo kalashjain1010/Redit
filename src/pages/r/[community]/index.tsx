@@ -82,7 +82,6 @@ const CommunityPage: NextPage<CommunityPageProps> = ({ communityData }) => {
 export default CommunityPage;
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  console.log("GET SERVER SIDE PROPS RUNNING");
 
   try {
     const communityDocRef = doc(
@@ -101,7 +100,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       },
     };
   } catch (error) {
-    console.log("getServerSideProps error - [community]", error);
+    console.error("getServerSideProps error - [community]", error);
     return { props: { communityData: "" } };
   }
 }
