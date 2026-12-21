@@ -26,27 +26,28 @@ const InputItem: React.FC<InputItemProps> = ({
     <Input
       name={name}
       placeholder={placeholder}
+      aria-label={placeholder}
       value={value}
       required
       onChange={onChange}
       mb={mb}
       fontSize="10pt"
-      _placeholder={{ color: "gray.500" }}
+      _placeholder={{ color: "muted" }}
       _hover={{
-        bg: "white",
+        bg: "card",
         border: "1px solid",
-        borderColor: "blue.500",
+        borderColor: "accent",
       }}
       _focus={{
         outline: "none",
-        bg: "white",
+        bg: "card",
         border: "1px solid",
-        borderColor: "blue.500",
+        borderColor: "accent",
       }}
-      bg={bg || "gray.50"}
+      bg={bg || "subtle"}
       size={size}
       type={type}
-      borderRadius={4}
+      borderRadius="10px"
     />
   );
 };

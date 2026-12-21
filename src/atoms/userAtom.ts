@@ -1,8 +1,5 @@
-import { atom } from "recoil";
+import { atom } from "jotai";
 
 const defaultUserState = {};
 
-export const userState = atom({
-  key: "userState",
-  default: null,
-});
+export const userState = atom(null);

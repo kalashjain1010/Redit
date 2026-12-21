@@ -1,9 +1,9 @@
 import React from "react";
 import { Box, Button, Flex, Icon, Text, Image } from "@chakra-ui/react";
-import { FaReddit } from "react-icons/fa";
+import { CommunityGlyph } from "../Brand/glyphs";
 import { Community, communityState } from "../../atoms/communitiesAtom";
 import useCommunityData from "../../hooks/useCommunityData";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 
 type HeaderProps = {
   communityData: Community;
@@ -19,8 +19,8 @@ const Header: React.FC<HeaderProps> = ({ communityData }) => {
 
   return (
     <Flex direction="column" width="100%" height="146px">
-      <Box height="50%" bg="blue.400" />
-      <Flex justifyContent="center" bg="white" height="50%">
+      <Box height="50%" bgGradient="linear(to-r, brand.500, purple.500)" />
+      <Flex justifyContent="center" bg="card" height="50%">
         <Flex width="95%" maxWidth="860px">
           
           {communityStateValue.currentCommunity.imageURL ? (
@@ -31,16 +31,16 @@ const Header: React.FC<HeaderProps> = ({ communityData }) => {
               alt="Dan Abramov"
               position="relative"
               top={-3}
-              color="blue.500"
+              color="accent"
               border="4px solid white"
             />
           ) : (
             <Icon
-              as={FaReddit}
+              as={CommunityGlyph}
               fontSize={64}
               position="relative"
               top={-3}
-              color="blue.500"
+              color="accent"
               border="4px solid white"
               borderRadius="50%"
             />
@@ -50,7 +50,7 @@ const Header: React.FC<HeaderProps> = ({ communityData }) => {
               <Text fontWeight={800} fontSize="16pt">
                 {communityData.id}
               </Text>
-              <Text fontWeight={600} fontSize="10pt" color="gray.400">
+              <Text fontWeight={600} fontSize="10pt" color="faint">
                 r/{communityData.id}
               </Text>
             </Flex>

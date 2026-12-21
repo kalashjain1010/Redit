@@ -44,6 +44,7 @@ const Directory: React.FC = () => {
                       borderRadius="full"
                       boxSize="24px"
                       src={directoryState.selectedMenuItem.imageURL}
+                      alt=""
                       mr={2}
                     />
                   ) : (
@@ -65,7 +66,7 @@ const Directory: React.FC = () => {
                   </Box>
                 </>
               </Flex>
-              <ChevronDownIcon color="gray.500" />
+              <ChevronDownIcon color="muted" />
             </Flex>
           </MenuButton>
           <MenuList maxHeight="300px" overflow="scroll" overflowX="hidden">

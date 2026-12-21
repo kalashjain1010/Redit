@@ -1,8 +1,8 @@
 import React from "react";
-import { Box, Flex, Image } from "@chakra-ui/react";
+import { Box, Flex } from "@chakra-ui/react";
 import { User } from "firebase/auth";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 import {
   defaultMenuItem,
   directoryMenuState,
@@ -11,8 +11,8 @@ import { auth } from "../../firebase/clientApp";
 import Directory from "./Directory";
 import RightContent from "./RightContent";
 import SearchInput from "./SearchInput";
-import router from "next/router";
 import useDirectory from "../../hooks/useDirectory";
+import Logo from "../Brand/Logo";
 
 const Navbar: React.FC = () => {
   const [user] = useAuthState(auth);
@@ -21,33 +21,31 @@ const Navbar: React.FC = () => {
   const { onSelectMenuItem } = useDirectory();
 
   return (
-    <Box position="fixed" top={0} left={0} right={0} zIndex={1}>
-    <Flex 
-      position="static"
-      bg="white"
-      height="44px"
-      padding="6px 12px"
-      justifyContent={{ md: "space-between" }}
-      
+    <Box
+      as="header"
+      position="fixed"
+      top={0}
+      left={0}
+      right={0}
+      zIndex={10}
+      bg="card"
+      borderBottom="1px solid"
+      borderColor="line"
     >
-      <Flex
-        align="center"
-        width={{ base: "40px", md: "auto" }}
-        mr={{ base: 0, md: 2 }}
-        cursor="pointer"
-        onClick={() => onSelectMenuItem(defaultMenuItem)}
-      >
-        <Image src="/images/redditFace.svg" height="30px" />
-        <Image
-          display={{ base: "none", md: "unset" }}
-          src="/images/redditText.svg"
-          height="46px"
-        />
+      <Flex height="56px" px={{ base: 3, md: 4 }} align="center" gap={{ base: 2, md: 3 }}>
+        <Box
+          as="button"
+          aria-label="Threadly home"
+          borderRadius="md"
+          flexShrink={0}
+          onClick={() => onSelectMenuItem(defaultMenuItem)}
+        >
+          <Logo showName={{ base: "none", md: "inline" }} />
+        </Box>
+        {user && <Directory />}
+        <SearchInput user={user as User} />
+        <RightContent user={user as User} />
       </Flex>
-      {user && <Directory />}
-      <SearchInput user={user as User} />
-      <RightContent user={user as User} />
-    </Flex>
     </Box>
   );
 };

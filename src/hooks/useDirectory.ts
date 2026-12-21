@@ -1,20 +1,20 @@
 import { useRouter } from "next/router";
 import React, { useEffect } from "react";
-import { useRecoilState, useRecoilValue } from "recoil";
+import { useAtom, useAtomValue } from "jotai";
 import { communityState } from "../atoms/communitiesAtom";
 import {
   defaultMenuItem,
   DirectoryMenuItem,
   directoryMenuState,
 } from "../atoms/directoryMenuAtom";
-import { FaReddit } from "react-icons/fa";
+import { CommunityGlyph } from "../components/Brand/glyphs";
 
 const useDirectory = () => {
   const [directoryState, setDirectoryState] =
-    useRecoilState(directoryMenuState);
+    useAtom(directoryMenuState);
   const router = useRouter();
 
-  const communityStateValue = useRecoilValue(communityState);
+  const communityStateValue = useAtomValue(communityState);
 
   const onSelectMenuItem = (menuItem: DirectoryMenuItem) => {
     setDirectoryState((prev) => ({
@@ -49,8 +49,8 @@ const useDirectory = () => {
         selectedMenuItem: {
           displayText: `r/${existingCommunity.id}`,
           link: `r/${existingCommunity.id}`,
-          icon: FaReddit,
-          iconColor: "blue.500",
+          icon: CommunityGlyph,
+          iconColor: "accent",
           imageURL: existingCommunity.imageURL,
         },
       }));

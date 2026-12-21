@@ -14,7 +14,7 @@ const ActionIcon: React.FC<ActionIcon> = ({ icon, size }) => {
       ml={1.5}
       padding={1}
       cursor="pointer"
-      _hover={{ bg: "gray.200" }}
+      _hover={{ bg: "subtle" }}
     >
       <Icon as={icon} fontSize={size} />
     </Flex>

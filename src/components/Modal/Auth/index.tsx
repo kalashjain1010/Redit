@@ -9,7 +9,7 @@ import {
   ModalOverlay,
 } from "@chakra-ui/react";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilState, useRecoilValue } from "recoil";
+import { useAtom, useAtomValue } from "jotai";
 import { authModalState } from "../../../atoms/authModalAtom";
 import { userState } from "../../../atoms/userAtom";
 import { auth } from "../../../firebase/clientApp";
@@ -23,14 +23,14 @@ type AuthModalProps = {
 };
 
 const AuthModal: React.FC<AuthModalProps> = () => {
-  const [modalState, setModalState] = useRecoilState(authModalState);
+  const [modalState, setModalState] = useAtom(authModalState);
   const handleClose = () =>
     setModalState((prev) => ({
       ...prev,
       open: false,
     }));
 
-  const currentUser = useRecoilValue(userState);
+  const currentUser = useAtomValue(userState);
   const [user, error] = useAuthState(auth);
 
   // Can implement at the end

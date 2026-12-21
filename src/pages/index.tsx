@@ -14,17 +14,17 @@ import {
 import type { NextPage } from "next";
 import { useRouter } from "next/router";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilValue } from "recoil";
+import { useAtomValue } from "jotai";
 import { communityState } from "../atoms/communitiesAtom";
 import { Post, PostVote } from "../atoms/postsAtom";
 import CreatePostLink from "../components/Community/CreatePostLink";
 import Recommendations from "../components/Community/Recommendations";
 import PageContentLayout from "../components/Layout/PageContent";
 import PostLoader from "../components/Post/Loader";
+import EmptyState from "../components/Post/EmptyState";
 import PostItem from "../components/Post/PostItem";
 import { auth, firestore } from "../firebase/clientApp";
 import usePosts from "../hooks/usePosts";
-import Premium from "../components/Community/Premium";
 import PersonalHome from "../components/Community/PersonalHome";
 
 const Home: NextPage = () => {
@@ -38,10 +38,9 @@ const Home: NextPage = () => {
     loading,
     setLoading,
   } = usePosts();
-  const communityStateValue = useRecoilValue(communityState);
+  const communityStateValue = useAtomValue(communityState);
 
   const getUserHomePosts = async () => {
-    console.log("GETTING USER FEED");
     setLoading(true);
     try {
       /**
@@ -52,7 +51,6 @@ const Home: NextPage = () => {
 
       // User has joined communities
       if (communityStateValue.mySnippets.length) {
-        console.log("GETTING POSTS IN USER COMMUNITIES");
 
         const myCommunityIds = communityStateValue.mySnippets.map(
           (snippet) => snippet.communityId
@@ -88,7 +86,6 @@ const Home: NextPage = () => {
       }
       // User has not joined any communities yet
       else {
-        console.log("USER HAS NO COMMUNITIES - GETTING GENERAL POSTS");
 
         const postQuery = query(
           collection(firestore, "posts"),
@@ -103,7 +100,6 @@ const Home: NextPage = () => {
         feedPosts.push(...posts);
       }
 
-      console.log("HERE ARE FEED POSTS", feedPosts);
 
       setPostStateValue((prev) => ({
         ...prev,
@@ -114,13 +110,12 @@ const Home: NextPage = () => {
       // for each one, get 2 posts ordered by voteStatus and set these to postState posts
       
     } catch (error: any) {
-      console.log("getUserHomePosts error", error.message);
+      console.error("getUserHomePosts error", error.message);
     }
     setLoading(false);
   };
 
   const getNoUserHomePosts = async () => {
-    console.log("GETTING NO USER FEED");
     setLoading(true);
     try {
       const postQuery = query(
@@ -133,25 +128,24 @@ const Home: NextPage = () => {
         id: doc.id,
         ...doc.data(),
       }));
-      console.log("NO USER FEED", posts);
 
       setPostStateValue((prev) => ({
         ...prev,
         posts: posts as Post[],
       }));
     } catch (error: any) {
-      console.log("getNoUserHomePosts error", error.message);
+      console.error("getNoUserHomePosts error", error.message);
     }
     setLoading(false);
   };
 
-  const getUserPostVotes = async () => {
+  const getUserPostVotes = () => {
     const postIds = postStateValue.posts.map((post) => post.id);
     const postVotesQuery = query(
       collection(firestore, `users/${user?.uid}/postVotes`),
       where("postId", "in", postIds)
     );
-    const unsubscribe = onSnapshot(postVotesQuery, (querySnapshot) => {
+    return onSnapshot(postVotesQuery, (querySnapshot) => {
       const postVotes = querySnapshot.docs.map((postVote) => ({
         id: postVote.id,
         ...postVote.data(),
@@ -162,8 +156,6 @@ const Home: NextPage = () => {
         postVotes: postVotes as PostVote[],
       }));
     });
-
-    return () => unsubscribe();
   };
 
   useEffect(() => {
@@ -185,18 +177,22 @@ const Home: NextPage = () => {
     }
   }, [user, loadingUser]);
 
+  // Resubscribe only when the set of posts changes, not on every vote count update
+  const feedPostIds = postStateValue.posts.map((post) => post.id).join(",");
+
   useEffect(() => {
-    if (!user?.uid || !postStateValue.posts.length) return;
-    getUserPostVotes();
+    if (!user?.uid || !feedPostIds) return;
+    const unsubscribe = getUserPostVotes();
 
     // Clear postVotes on dismount
     return () => {
+      unsubscribe();
       setPostStateValue((prev) => ({
         ...prev,
         postVotes: [],
       }));
     };
-  }, [postStateValue.posts, user?.uid]);
+  }, [feedPostIds, user?.uid]);
 
   return (
     <PageContentLayout>
@@ -204,6 +200,15 @@ const Home: NextPage = () => {
         <CreatePostLink />
         {loading ? (
           <PostLoader />
+        ) : !postStateValue.posts.length ? (
+          <EmptyState
+            title="Nothing here yet"
+            hint={
+              user
+                ? "Join a community from Top Communities, or create your own, and new posts will show up here."
+                : "No one has posted yet. Sign up and start the first conversation."
+            }
+          />
         ) : (
           <Stack>
             {postStateValue.posts.map((post: Post, index) => (
@@ -228,7 +233,6 @@ const Home: NextPage = () => {
       </>
       <Stack spacing={5} position="sticky" top="14px">
         <Recommendations />
-        <Premium />
         <PersonalHome />
       </Stack>
     </PageContentLayout>

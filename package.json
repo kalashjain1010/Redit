@@ -1,39 +1,41 @@
 {
-  "name": "reddit-firebase",
+  "name": "threadly",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "emulators": "npx -y firebase-tools@13 emulators:start --only auth,firestore,storage --project demo-reddit"
   },
   "dependencies": {
-    "@chakra-ui/icons": "^2.0.18",
-    "@chakra-ui/react": "^2.5.5",
-    "@emotion/react": "^11.10.6",
-    "@emotion/styled": "^11.10.6",
-    "@fontsource/open-sans": "^4.5.14",
-    "firebase": "^9.6.11",
-    "firebase-functions": "^4.3.0",
-    "framer-motion": "^10.10.0",
-    "grep": "^0.1.0",
+    "@chakra-ui/icons": "^2.2.4",
+    "@chakra-ui/react": "^2.10.10",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "firebase": "^13.5.1",
+    "framer-motion": "^11.18.2",
+    "jotai": "^2.20.3",
     "moment": "^2.29.4",
-    "next": "13.2.4",
-    "nookies": "^2.5.2",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-firebase-hooks": "^5.1.1",
     "react-icons": "^4.8.0",
-    "recoil": "^0.7.7",
     "safe-json-stringify": "^1.2.0"
   },
   "devDependencies": {
-    "@types/node": "18.15.11",
-    "@types/react": "18.0.31",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/safe-json-stringify": "^1.1.2",
-    "eslint": "8.37.0",
-    "eslint-config-next": "13.2.4",
-    "typescript": "5.0.3"
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "5.9"
+  },
+  "overrides": {
+    "postcss": "^8.5.10"
   }
 }

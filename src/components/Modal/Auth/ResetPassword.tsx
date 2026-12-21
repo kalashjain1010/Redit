@@ -1,17 +1,18 @@
 import React, { useState } from "react";
 import { Button, Flex, Icon, Input, Text } from "@chakra-ui/react";
 import { useSendPasswordResetEmail } from "react-firebase-hooks/auth";
-import { BsDot, BsReddit } from "react-icons/bs";
+import { BsDot } from "react-icons/bs";
+import { LogoMark } from "../../Brand/Logo";
 import { authModalState, ModalView } from "../../../atoms/authModalAtom";
 import { auth } from "../../../firebase/clientApp";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 
 type ResetPasswordProps = {
   toggleView: (view: ModalView) => void;
 };
 
 const ResetPassword: React.FC<ResetPasswordProps> = ({ toggleView }) => {
-  const setAuthModalState = useSetRecoilState(authModalState);
+  const setAuthModalState = useSetAtom(authModalState);
   const [email, setEmail] = useState("");
   const [success, setSuccess] = useState(false);
   const [sendPasswordResetEmail, sending, error] =
@@ -20,12 +21,12 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ toggleView }) => {
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    await sendPasswordResetEmail(email);
-    setSuccess(true);
+    const sent = await sendPasswordResetEmail(email);
+    if (sent) setSuccess(true);
   };
   return (
     <Flex direction="column" alignItems="center" width="100%">
-      <Icon as={BsReddit} color="brand.100" fontSize={40} mb={2} />
+      <LogoMark boxSize="40px" mb={2} />
       <Text fontWeight={700} mb={2}>
         Reset your password
       </Text>
@@ -41,24 +42,25 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ toggleView }) => {
             <Input
               required
               name="email"
+              aria-label="Email"
               placeholder="email"
               type="email"
               mb={2}
               onChange={(event) => setEmail(event.target.value)}
               fontSize="10pt"
-              _placeholder={{ color: "gray.500" }}
+              _placeholder={{ color: "muted" }}
               _hover={{
-                bg: "white",
+                bg: "card",
                 border: "1px solid",
-                borderColor: "blue.500",
+                borderColor: "accent",
               }}
               _focus={{
                 outline: "none",
-                bg: "white",
+                bg: "card",
                 border: "1px solid",
-                borderColor: "blue.500",
+                borderColor: "accent",
               }}
-              bg="gray.50"
+              bg="subtle"
             />
             <Text textAlign="center" fontSize="10pt" color="red">
               {error?.message}
@@ -79,7 +81,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ toggleView }) => {
       <Flex
         alignItems="center"
         fontSize="9pt"
-        color="blue.500"
+        color="accent"
         fontWeight={700}
         cursor="pointer"
       >

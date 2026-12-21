@@ -23,14 +23,15 @@ const TextInputs: React.FC<TextInputsProps> = ({
     <Stack spacing={3} width="100%">
       <Input
         name="title"
+        aria-label="Title"
         value={textInputs.title}
         onChange={onChange}
-        _placeholder={{ color: "gray.500" }}
+        _placeholder={{ color: "muted" }}
         _focus={{
           outline: "none",
-          bg: "white",
+          bg: "card",
           border: "1px solid",
-          borderColor: "black",
+          borderColor: "accent",
         }}
         fontSize="10pt"
         borderRadius={4}
@@ -38,16 +39,17 @@ const TextInputs: React.FC<TextInputsProps> = ({
       />
       <Textarea
         name="body"
+        aria-label="Body (optional)"
         value={textInputs.body}
         onChange={onChange}
         fontSize="10pt"
         placeholder="Text (optional)"
-        _placeholder={{ color: "gray.500" }}
+        _placeholder={{ color: "muted" }}
         _focus={{
           outline: "none",
-          bg: "white",
+          bg: "card",
           border: "1px solid",
-          borderColor: "black",
+          borderColor: "accent",
         }}
         height="100px"
       />

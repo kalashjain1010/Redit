@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Flex,
   Icon,
+  IconButton,
   Image,
   Skeleton,
   Spinner,
@@ -12,7 +13,7 @@ import moment from "moment";
 import { NextRouter } from "next/router";
 import { AiOutlineDelete } from "react-icons/ai";
 import { BsChat, BsDot } from "react-icons/bs";
-import { FaReddit } from "react-icons/fa";
+import { CommunityGlyph } from "../../Brand/glyphs";
 import {
   IoArrowDownCircleOutline,
   IoArrowDownCircleSharp,
@@ -27,7 +28,7 @@ import Link from "next/link";
 export type PostItemContentProps = {
   post: Post;
   onVote: (
-    event: React.MouseEvent<SVGElement, MouseEvent>,
+    event: React.MouseEvent<HTMLElement, MouseEvent>,
     post: Post,
     vote: number,
     communityId: string,
@@ -66,12 +67,11 @@ const PostItem: React.FC<PostItemContentProps> = ({
       const success = await onDeletePost(post);
       if (!success) throw new Error("Failed to delete post");
 
-      console.log("Post successfully deleted");
 
       // Could proably move this logic to onDeletePost function
       if (router) router.back();
     } catch (error: any) {
-      console.log("Error deleting post", error.message);
+      console.error("Error deleting post", error.message);
       /**
        * Don't need to setLoading false if no error
        * as item will be removed from DOM
@@ -84,42 +84,63 @@ const PostItem: React.FC<PostItemContentProps> = ({
   return (
     <Flex
       border="1px solid"
-      bg="white"
-      borderColor={singlePostView ? "white" : "gray.300"}
-      borderRadius={singlePostView ? "4px 4px 0px 0px" : 4}
+      bg="card"
+      borderColor={singlePostView ? "transparent" : "line"}
+      borderRadius={singlePostView ? "14px 14px 0px 0px" : "card"}
+      overflow="hidden"
       cursor={singlePostView ? "unset" : "pointer"}
-      _hover={{ borderColor: singlePostView ? "none" : "gray.500" }}
+      _hover={{ borderColor: singlePostView ? "transparent" : "faint" }}
       onClick={() => onSelectPost && post && onSelectPost(post, postIdx!)}
     >
       <Flex
         direction="column"
         align="center"
-        bg={singlePostView ? "none" : "gray.100"}
+        bg={singlePostView ? "none" : "subtle"}
         p={2}
         width="40px"
-        borderRadius={singlePostView ? "0" : "3px 0px 0px 3px"}
+        borderRadius="0"
       >
-        <Icon
-          as={
-            userVoteValue === 1 ? IoArrowUpCircleSharp : IoArrowUpCircleOutline
+        <IconButton
+          aria-label="Upvote"
+          aria-pressed={userVoteValue === 1}
+          variant="unstyled"
+          minW="auto"
+          height="auto"
+          display="flex"
+          icon={
+            <Icon
+              as={
+                userVoteValue === 1
+                  ? IoArrowUpCircleSharp
+                  : IoArrowUpCircleOutline
+              }
+              fontSize={22}
+            />
           }
-          color={userVoteValue === 1 ? "brand.100" : "gray.400"}
-          fontSize={22}
-          cursor="pointer"
+          color={userVoteValue === 1 ? "upvote" : "faint"}
           onClick={(event) => onVote(event, post, 1, post.communityId)}
         />
         <Text fontSize="9pt" fontWeight={600}>
           {post.voteStatus}
         </Text>
-        <Icon
-          as={
-            userVoteValue === -1
-              ? IoArrowDownCircleSharp
-              : IoArrowDownCircleOutline
+        <IconButton
+          aria-label="Downvote"
+          aria-pressed={userVoteValue === -1}
+          variant="unstyled"
+          minW="auto"
+          height="auto"
+          display="flex"
+          icon={
+            <Icon
+              as={
+                userVoteValue === -1
+                  ? IoArrowDownCircleSharp
+                  : IoArrowDownCircleOutline
+              }
+              fontSize={22}
+            />
           }
-          color={userVoteValue === -1 ? "#4379FF" : "gray.400"}
-          fontSize={22}
-          cursor="pointer"
+          color={userVoteValue === -1 ? "downvote" : "faint"}
           onClick={(event) => onVote(event, post, -1, post.communityId)}
         />
       </Flex>
@@ -134,10 +155,11 @@ const PostItem: React.FC<PostItemContentProps> = ({
                       borderRadius="full"
                       boxSize="18px"
                       src={post.communityImageURL}
+                      alt=""
                       mr={2}
                     />
                   ) : (
-                    <Icon as={FaReddit} fontSize={18} mr={1} color="blue.500" />
+                    <Icon as={CommunityGlyph} fontSize={18} mr={1} color="accent" />
                   )}
                   <Link href={`r/${post.communityId}`}>
                     <Text
@@ -146,10 +168,10 @@ const PostItem: React.FC<PostItemContentProps> = ({
                       onClick={(event) => event.stopPropagation()}
                     >{`r/${post.communityId}`}</Text>
                   </Link>
-                  <Icon as={BsDot} color="gray.500" fontSize={8} />
+                  <Icon as={BsDot} color="muted" fontSize={8} />
                 </>
               )}
-              <Text color="gray.500">
+              <Text color="muted">
                 Posted by u/{post.userDisplayText}{" "}
                 {moment(new Date(post.createdAt.seconds * 1000)).fromNow()}
               </Text>
@@ -176,12 +198,12 @@ const PostItem: React.FC<PostItemContentProps> = ({
             </Flex>
           )}
         </Stack>
-        <Flex ml={1} mb={0.5} color="gray.500" fontWeight={600}>
+        <Flex ml={1} mb={0.5} color="muted" fontWeight={600}>
           <Flex
             align="center"
             p="8px 10px"
             borderRadius={4}
-            _hover={{ bg: "gray.200" }}
+            _hover={{ bg: "subtle" }}
             cursor="pointer"
           >
             <Icon as={BsChat} mr={2} />
@@ -191,7 +213,7 @@ const PostItem: React.FC<PostItemContentProps> = ({
             align="center"
             p="8px 10px"
             borderRadius={4}
-            _hover={{ bg: "gray.200" }}
+            _hover={{ bg: "subtle" }}
             cursor="pointer"
           >
             <Icon as={IoArrowRedoOutline} mr={2} />
@@ -201,7 +223,7 @@ const PostItem: React.FC<PostItemContentProps> = ({
             align="center"
             p="8px 10px"
             borderRadius={4}
-            _hover={{ bg: "gray.200" }}
+            _hover={{ bg: "subtle" }}
             cursor="pointer"
           >
             <Icon as={IoBookmarkOutline} mr={2} />
@@ -212,7 +234,7 @@ const PostItem: React.FC<PostItemContentProps> = ({
               align="center"
               p="8px 10px"
               borderRadius={4}
-              _hover={{ bg: "gray.200" }}
+              _hover={{ bg: "subtle" }}
               cursor="pointer"
               onClick={handleDelete}
             >

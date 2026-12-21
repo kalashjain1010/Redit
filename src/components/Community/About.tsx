@@ -20,8 +20,8 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, firestore, storage } from "../../firebase/clientApp";
 import { Community, communityState } from "../../atoms/communitiesAtom";
 import moment from "moment";
-import { useRecoilValue, useSetRecoilState } from "recoil";
-import { FaReddit } from "react-icons/fa";
+import { useAtomValue, useSetAtom } from "jotai";
+import { CommunityGlyph } from "../Brand/glyphs";
 import { getDownloadURL, ref, uploadString } from "firebase/storage";
 import { doc, updateDoc } from "firebase/firestore";
 
@@ -41,7 +41,7 @@ const About: React.FC<AboutProps> = ({
   const [user] = useAuthState(auth); // will revisit how 'auth' state is passed
   const router = useRouter();
   const selectFileRef = useRef<HTMLInputElement>(null);
-  const setCommunityStateValue = useSetRecoilState(communityState);
+  const setCommunityStateValue = useSetAtom(communityState);
 
   // April 24 - moved this logic to custom hook in tutorial build (useSelectFile)
   const [selectedFile, setSelectedFile] = useState<string>();
@@ -72,7 +72,6 @@ const About: React.FC<AboutProps> = ({
       await updateDoc(doc(firestore, "communities", communityData.id), {
         imageURL: downloadURL,
       });
-      console.log("HERE IS DOWNLOAD URL", downloadURL);
 
       // April 24 - added state update
       setCommunityStateValue((prev) => ({
@@ -83,7 +82,7 @@ const About: React.FC<AboutProps> = ({
         },
       }));
     } catch (error: any) {
-      console.log("updateImage error", error.message);
+      console.error("updateImage error", error.message);
     }
     
     
@@ -98,15 +97,15 @@ const About: React.FC<AboutProps> = ({
         align="center"
         p={3}
         color="white"
-        bg="blue.400"
-        borderRadius="4px 4px 0px 0px"
+        bg="brand.500"
+        borderRadius="14px 14px 0px 0px"
       >
         <Text fontSize="10pt" fontWeight={700}>
           About Community
         </Text>
         <Icon as={HiOutlineDotsHorizontal} cursor="pointer" />
       </Flex>
-      <Flex direction="column" p={3} bg="white" borderRadius="0px 0px 4px 4px">
+      <Flex direction="column" p={3} bg="card" borderRadius="0px 0px 14px 14px">
         {loading ? (
           <Stack mt={2}>
             <SkeletonCircle size="10" />
@@ -119,15 +118,15 @@ const About: React.FC<AboutProps> = ({
           <>
             {user?.uid === communityData?.creatorId && (
               <Box
-                bg="gray.100"
+                bg="subtle"
                 width="100%"
                 p={2}
                 borderRadius={4}
                 border="1px solid"
-                borderColor="gray.300"
+                borderColor="line"
                 cursor="pointer"
               >
-                <Text fontSize="9pt" fontWeight={700} color="blue.500">
+                <Text fontSize="9pt" fontWeight={700} color="accent">
                   Add description
                 </Text>
               </Box>
@@ -139,10 +138,6 @@ const About: React.FC<AboutProps> = ({
                     {communityData?.numberOfMembers?.toLocaleString()}
                   </Text>
                   <Text>Members</Text>
-                </Flex>
-                <Flex direction="column" flexGrow={1}>
-                  <Text>1</Text>
-                  <Text>Online</Text>
                 </Flex>
               </Flex>
               <Divider />
@@ -178,7 +173,7 @@ const About: React.FC<AboutProps> = ({
                     <Text fontWeight={600}>Admin</Text>
                     <Flex align="center" justify="space-between">
                       <Text
-                        color="blue.500"
+                        color="accent"
                         cursor="pointer"
                         _hover={{ textDecoration: "underline" }}
                         onClick={() => selectFileRef.current?.click()}
@@ -194,9 +189,9 @@ const About: React.FC<AboutProps> = ({
                         />
                       ) : (
                         <Icon
-                          as={FaReddit}
+                          as={CommunityGlyph}
                           fontSize={40}
-                          color="brand.100"
+                          color="accent"
                           mr={2}
                         />
                       )}

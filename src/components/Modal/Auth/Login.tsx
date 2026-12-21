@@ -57,7 +57,8 @@ const Login: React.FC<LoginProps> = ({ toggleView }) => {
       />
       <Text textAlign="center" mt={2} fontSize="10pt" color="red">
         {formError ||
-          FIREBASE_ERRORS[authError?.message as keyof typeof FIREBASE_ERRORS]}
+          (FIREBASE_ERRORS[authError?.message as keyof typeof FIREBASE_ERRORS] ??
+            authError?.message)}
       </Text>
       <Button
         width="100%"
@@ -75,7 +76,7 @@ const Login: React.FC<LoginProps> = ({ toggleView }) => {
         </Text>
         <Text
           fontSize="9pt"
-          color="blue.500"
+          color="accent"
           cursor="pointer"
           onClick={() => toggleView("resetPassword")}
         >
@@ -85,7 +86,7 @@ const Login: React.FC<LoginProps> = ({ toggleView }) => {
       <Flex fontSize="9pt" justifyContent="center">
         <Text mr={1}>New here?</Text>
         <Text
-          color="blue.500"
+          color="accent"
           fontWeight={700}
           cursor="pointer"
           onClick={() => toggleView("signup")}

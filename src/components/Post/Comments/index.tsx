@@ -19,12 +19,13 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 import { authModalState } from "../../../atoms/authModalAtom";
 import { Post, postState } from "../../../atoms/postsAtom";
 import { firestore } from "../../../firebase/clientApp";
 import CommentItem, { Comment } from "./CommentItem";
 import CommentInput from "./Input";
+import SummarizeThread from "./SummarizeThread";
 
 type CommentsProps = {
   user?: User | null;
@@ -39,11 +40,11 @@ const Comments: React.FC<CommentsProps> = ({
 }) => {
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState<Comment[]>([]);
-  const [commentFetchLoading, setCommentFetchLoading] = useState(false);
+  const [commentFetchLoading, setCommentFetchLoading] = useState(true);
   const [commentCreateLoading, setCommentCreateLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState("");
-  const setAuthModalState = useSetRecoilState(authModalState);
-  const setPostState = useSetRecoilState(postState);
+  const setAuthModalState = useSetAtom(authModalState);
+  const setPostState = useSetAtom(postState);
 
   const onCreateComment = async (comment: string) => {
     if (!user) {
@@ -103,7 +104,7 @@ const Comments: React.FC<CommentsProps> = ({
         postUpdateRequired: true,
       }));
     } catch (error: any) {
-      console.log("onCreateComment error", error.message);
+      console.error("onCreateComment error", error.message);
     }
     setCommentCreateLoading(false);
   };
@@ -135,7 +136,7 @@ const Comments: React.FC<CommentsProps> = ({
         setComments((prev) => prev.filter((item) => item.id !== comment.id));
         // return true;
       } catch (error: any) {
-        console.log("Error deletig comment", error.message);
+        console.error("Error deletig comment", error.message);
         // return false;
       }
       setDeleteLoading("");
@@ -143,33 +144,27 @@ const Comments: React.FC<CommentsProps> = ({
     [setComments, setPostState]
   );
 
-  const getPostComments = async () => {
-    try {
-      const commentsQuery = query(
-        collection(firestore, "comments"),
-        where("postId", "==", selectedPost.id),
-        orderBy("createdAt", "desc")
-      );
-      const commentDocs = await getDocs(commentsQuery);
-      const comments = commentDocs.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setComments(comments as Comment[]);
-    } catch (error: any) {
-      console.log("getPostComments error", error.message);
-    }
-    setCommentFetchLoading(false);
-  };
-
   useEffect(() => {
-    console.log("HERE IS SELECTED POST", selectedPost.id);
-
-    getPostComments();
-  }, []);
+    const commentsQuery = query(
+      collection(firestore, "comments"),
+      where("postId", "==", selectedPost.id),
+      orderBy("createdAt", "desc")
+    );
+    getDocs(commentsQuery)
+      .then((commentDocs) =>
+        setComments(
+          commentDocs.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          })) as Comment[]
+        )
+      )
+      .catch((error) => console.error("getPostComments error", error.message))
+      .finally(() => setCommentFetchLoading(false));
+  }, [selectedPost.id]);
 
   return (
-    <Box bg="white" p={2} borderRadius="0px 0px 4px 4px">
+    <Box bg="card" p={2} borderRadius="0px 0px 14px 14px">
       <Flex
         direction="column"
         pl={10}
@@ -190,7 +185,7 @@ const Comments: React.FC<CommentsProps> = ({
         {commentFetchLoading ? (
           <>
             {[0, 1, 2].map((item) => (
-              <Box key={item} padding="6" bg="white">
+              <Box key={item} padding="6" bg="card">
                 <SkeletonCircle size="10" />
                 <SkeletonText mt="4" noOfLines={2} spacing="4" />
               </Box>
@@ -200,6 +195,14 @@ const Comments: React.FC<CommentsProps> = ({
           <>
             {!!comments.length ? (
               <>
+                <SummarizeThread
+                  text={[
+                    `Post: ${selectedPost.title}`,
+                    selectedPost.body,
+                    "Replies:",
+                    ...comments.map((c) => `- ${c.creatorDisplayText}: ${c.text}`),
+                  ].join("\n")}
+                />
                 {comments.map((item: Comment) => (
                   <CommentItem
                     key={item.id}
@@ -216,11 +219,11 @@ const Comments: React.FC<CommentsProps> = ({
                 justify="center"
                 align="center"
                 borderTop="1px solid"
-                borderColor="gray.100"
+                borderColor="line"
                 p={20}
               >
-                <Text fontWeight={700} opacity={0.3}>
-                  No Comments Yet
+                <Text fontWeight={600} color="muted">
+                  No comments yet. Start the conversation.
                 </Text>
               </Flex>
             )}

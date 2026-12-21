@@ -1,11 +1,11 @@
-import { atom } from "recoil";
+import { atom } from "jotai";
 import { FieldValue, Timestamp } from "firebase/firestore";
 
 export interface Community {
   id: string;
   creatorId: string;
   numberOfMembers: number;
-  privacyType: "public" | "restrictied" | "private";
+  privacyType: "public" | "restricted" | "private";
   createdAt?: Timestamp;
   imageURL?: string;
 }
@@ -45,7 +45,4 @@ export const defaultCommunityState: CommunityState = {
   currentCommunity: defaultCommunity,
 };
 
-export const communityState = atom<CommunityState>({
-  key: "communitiesState",
-  default: defaultCommunityState,
-});
+export const communityState = atom<CommunityState>(defaultCommunityState);

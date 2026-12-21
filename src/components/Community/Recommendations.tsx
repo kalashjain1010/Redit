@@ -12,7 +12,7 @@ import {
 import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { FaReddit } from "react-icons/fa";
+import { CommunityGlyph } from "../Brand/glyphs";
 import { Community } from "../../atoms/communitiesAtom";
 import { firestore } from "../../firebase/clientApp";
 import useCommunityData from "../../hooks/useCommunityData";
@@ -21,57 +21,49 @@ type RecommendationsProps = {};
 
 const Recommendations: React.FC<RecommendationsProps> = () => {
   const [communities, setCommunities] = useState<Community[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { communityStateValue, onJoinLeaveCommunity } = useCommunityData();
 
-  const getCommunityRecommendations = async () => {
-    setLoading(true);
-    try {
-      const communityQuery = query(
-        collection(firestore, "communities"),
-        orderBy("numberOfMembers", "desc"),
-        limit(5)
-      );
-      const communityDocs = await getDocs(communityQuery);
-      const communities = communityDocs.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Community[];
-      console.log("HERE ARE COMS", communities);
-
-      setCommunities(communities);
-    } catch (error: any) {
-      console.log("getCommunityRecommendations error", error.message);
-    }
-    setLoading(false);
-  };
-
   useEffect(() => {
-    getCommunityRecommendations();
+    const communityQuery = query(
+      collection(firestore, "communities"),
+      orderBy("numberOfMembers", "desc"),
+      limit(5)
+    );
+    getDocs(communityQuery)
+      .then((communityDocs) =>
+        setCommunities(
+          communityDocs.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          })) as Community[]
+        )
+      )
+      .catch((error) =>
+        console.error("getCommunityRecommendations error", error.message)
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   return (
     <Flex
       direction="column"
-      bg="white"
-      borderRadius={4}
+      bg="card"
+      borderRadius="card"
+      overflow="hidden"
       cursor="pointer"
       border="1px solid"
-      borderColor="gray.300"
+      borderColor="line"
     >
       <Flex
-        marginTop={"25px"}
         align="flex-end"
         color="white"
         p="6px 10px"
-        bg="blue.500"
         height="70px"
-        borderRadius="4px 4px 0px 0px"
-        fontWeight={600}
-        bgImage="url(/images/recCommsArt.png)"
-        backgroundSize="cover"
-        bgGradient="linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75)),
-        url('images/recCommsArt.png')"
+        borderRadius="card"
+        borderBottomRadius={0}
+        fontWeight={700}
+        bgGradient="linear(to-br, brand.500, purple.500)"
       >
         Top Communities
       </Flex>
@@ -104,7 +96,7 @@ const Recommendations: React.FC<RecommendationsProps> = () => {
                     align="center"
                     fontSize="10pt"
                     borderBottom="1px solid"
-                    borderColor="gray.200"
+                    borderColor="line"
                     p="10px 12px"
                     fontWeight={600}
                   >
@@ -118,13 +110,14 @@ const Recommendations: React.FC<RecommendationsProps> = () => {
                             borderRadius="full"
                             boxSize="28px"
                             src={item.imageURL}
+                            alt=""
                             mr={2}
                           />
                         ) : (
                           <Icon
-                            as={FaReddit}
+                            as={CommunityGlyph}
                             fontSize={30}
-                            color="brand.100"
+                            color="accent"
                             mr={2}
                           />
                         )}

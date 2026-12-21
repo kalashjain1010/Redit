@@ -5,7 +5,7 @@ type ImageUploadProps = {
   selectedFile?: string;
   setSelectedFile: (value: string) => void;
   setSelectedTab: (value: string) => void;
-  selectFileRef: React.RefObject<HTMLInputElement>;
+  selectFileRef: React.RefObject<HTMLInputElement | null>;
   onSelectImage: (event: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
@@ -22,6 +22,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <>
           <Image
             src={selectedFile as string}
+            alt="Selected upload preview"
             maxWidth="400px"
             maxHeight="400px"
           />
@@ -45,7 +46,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           align="center"
           p={20}
           border="1px dashed"
-          borderColor="gray.200"
+          borderColor="line"
           borderRadius={4}
           width="100%"
         >

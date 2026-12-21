@@ -18,7 +18,7 @@ import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
 import { useRouter } from "next/router";
 import { BsFillEyeFill, BsFillPersonFill } from "react-icons/bs";
 import { HiLockClosed } from "react-icons/hi";
-import { useSetRecoilState } from "recoil";
+import { useSetAtom } from "jotai";
 import { communityState } from "../../../atoms/communitiesAtom";
 import { firestore } from "../../../firebase/clientApp";
 import ModalWrapper from "../ModalWrapper";
@@ -34,7 +34,7 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
   handleClose,
   userId,
 }) => {
-  const setSnippetState = useSetRecoilState(communityState);
+  const setSnippetState = useSetAtom(communityState);
   const [name, setName] = useState("");
   const [charsRemaining, setCharsRemaining] = useState(21);
   const [nameError, setNameError] = useState("");
@@ -65,14 +65,14 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
       await runTransaction(firestore, async (transaction) => {
         const communityDoc = await transaction.get(communityDocRef);
         if (communityDoc.exists()) {
-          throw new Error(`Sorry, /r${name} is taken. Try another.`);
+          throw new Error(`Sorry, r/${name} is taken. Try another.`);
         }
 
         transaction.set(communityDocRef, {
           creatorId: userId,
           createdAt: serverTimestamp(),
           numberOfMembers: 1,
-          privacyType: "public",
+          privacyType: communityType,
         });
 
         transaction.set(
@@ -84,15 +84,20 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
         );
       });
     } catch (error: any) {
-      console.log("Transaction error", error);
+      console.error("Transaction error", error);
       setNameError(error.message);
+      setLoading(false);
+      return;
     }
     setSnippetState((prev) => ({
       ...prev,
-      mySnippets: [],
+      mySnippets: [
+        ...prev.mySnippets,
+        { communityId: name, isModerator: true },
+      ],
     }));
     handleClose();
-    router.push(`r/${name}`);
+    router.push(`/r/${name}`);
     setLoading(false);
   };
 
@@ -123,11 +128,11 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
           <Text fontWeight={600} fontSize={15}>
             Name
           </Text>
-          <Text fontSize={11} color="gray.500">
+          <Text fontSize={11} color="muted">
             Community names including capitalization cannot be changed
           </Text>
           <Text
-            color="gray.400"
+            color="faint"
             position="relative"
             top="28px"
             left="10px"
@@ -138,6 +143,7 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
           <Input
             position="relative"
             name="name"
+            aria-label="Community name"
             value={name}
             onChange={handleChange}
             pl="22px"
@@ -166,11 +172,11 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 onChange={onCommunityTypeChange}
               >
                 <Flex alignItems="center">
-                  <Icon as={BsFillPersonFill} mr={2} color="gray.500" />
+                  <Icon as={BsFillPersonFill} mr={2} color="muted" />
                   <Text fontSize="10pt" mr={1}>
                     Public
                   </Text>
-                  <Text fontSize="8pt" color="gray.500" pt={1}>
+                  <Text fontSize="8pt" color="muted" pt={1}>
                     Anyone can view, post, and comment to this community
                   </Text>
                 </Flex>
@@ -182,11 +188,11 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 onChange={onCommunityTypeChange}
               >
                 <Flex alignItems="center">
-                  <Icon as={BsFillEyeFill} color="gray.500" mr={2} />
+                  <Icon as={BsFillEyeFill} color="muted" mr={2} />
                   <Text fontSize="10pt" mr={1}>
                     Restricted
                   </Text>
-                  <Text fontSize="8pt" color="gray.500" pt={1}>
+                  <Text fontSize="8pt" color="muted" pt={1}>
                     Anyone can view this community, but only approved users can
                     post
                   </Text>
@@ -199,11 +205,11 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
                 onChange={onCommunityTypeChange}
               >
                 <Flex alignItems="center">
-                  <Icon as={HiLockClosed} color="gray.500" mr={2} />
+                  <Icon as={HiLockClosed} color="muted" mr={2} />
                   <Text fontSize="10pt" mr={1}>
                     Private
                   </Text>
-                  <Text fontSize="8pt" color="gray.500" pt={1}>
+                  <Text fontSize="8pt" color="muted" pt={1}>
                     Only approved users can view and submit to this community
                   </Text>
                 </Flex>
@@ -212,7 +218,7 @@ const CreateCommunityModal: React.FC<CreateCommunityModalProps> = ({
           </Box>
         </ModalBody>
       </Box>
-      <ModalFooter bg="gray.100" borderRadius="0px 0px 10px 10px">
+      <ModalFooter bg="subtle" borderRadius="0px 0px 10px 10px">
         <Button variant="outline" height="30px" mr={2} onClick={handleClose}>
           Cancel
         </Button>

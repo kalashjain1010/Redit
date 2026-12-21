@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isImageUpload() {
+      return request.resource == null
+        || (request.resource.size < 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*'));
+    }
+
+    function isCreator(docData) {
+      return request.auth != null && docData.creatorId == request.auth.uid;
+    }
+
+    match /posts/{postId}/image {
+      allow read: if true;
+      allow write: if isImageUpload()
+        && isCreator(firestore.get(/databases/(default)/documents/posts/$(postId)).data);
+    }
+
+    match /communities/{communityId}/image {
+      allow read: if true;
+      allow write: if isImageUpload()
+        && isCreator(firestore.get(/databases/(default)/documents/communities/$(communityId)).data);
+    }
+  }
+}

@@ -22,7 +22,7 @@ import { BiPoll } from "react-icons/bi";
 import { BsLink45Deg, BsMic } from "react-icons/bs";
 import { IoDocumentText, IoImageOutline } from "react-icons/io5";
 import { AiFillCloseCircle } from "react-icons/ai";
-import { useRecoilState, useSetRecoilState } from "recoil";
+import { useAtom, useSetAtom } from "jotai";
 import { firestore, storage } from "../../../firebase/clientApp";
 import TabItemss from "./TabItemss";
 import { postState } from "../../../atoms/postsAtom";
@@ -79,7 +79,7 @@ const NewPostForm: React.FC<NewPostFormProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  const setPostItems = useSetRecoilState(postState);
+  const setPostItems = useSetAtom(postState);
 
   const handleCreatePost = async () => {
     setLoading(true);
@@ -98,7 +98,6 @@ const NewPostForm: React.FC<NewPostFormProps> = ({
         editedAt: serverTimestamp(),
       });
 
-      console.log("HERE IS NEW POST ID", postDocRef.id);
 
       // // check if selectedFile exists, if it does, do image processing
       if (selectedFile) {
@@ -108,7 +107,6 @@ const NewPostForm: React.FC<NewPostFormProps> = ({
         await updateDoc(postDocRef, {
           imageURL: downloadURL,
         });
-        console.log("HERE IS DOWNLOAD URL", downloadURL);
       }
 
       // Clear the cache to cause a refetch of the posts
@@ -116,9 +114,9 @@ const NewPostForm: React.FC<NewPostFormProps> = ({
         ...prev,
         postUpdateRequired: true,
       }));
-      router.back();
+      router.push(`/r/${communityId}`);
     } catch (error) {
-      console.log("createPost error", error);
+      console.error("createPost error", error);
       setError("Error creating post");
     }
     setLoading(false);
@@ -147,7 +145,7 @@ const NewPostForm: React.FC<NewPostFormProps> = ({
   };
 
   return (
-    <Flex direction="column" bg="white" borderRadius={4} mt={2}>
+    <Flex direction="column" bg="card" borderRadius="card" border="1px solid" borderColor="line" overflow="hidden" mt={2}>
       <Flex width="100%">
         {formTabs.map((item, index) => (
           <TabItemss

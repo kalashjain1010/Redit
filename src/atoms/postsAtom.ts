@@ -1,4 +1,4 @@
-import { atom } from "recoil";
+import { atom } from "jotai";
 import { Timestamp } from "firebase/firestore";
 
 export type Post = {
@@ -28,7 +28,7 @@ export type PostVote = {
   voteValue: number;
 };
 
-interface PostState {
+export interface PostState {
   selectedPost: Post | null;
   posts: Post[];
   postVotes: PostVote[];
@@ -46,7 +46,4 @@ export const defaultPostState: PostState = {
   postUpdateRequired: true,
 };
 
-export const postState = atom({
-  key: "postState",
-  default: defaultPostState,
-});
+export const postState = atom(defaultPostState);

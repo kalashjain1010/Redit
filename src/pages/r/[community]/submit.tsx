@@ -3,7 +3,7 @@ import { NextPage } from "next";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useRecoilValue } from "recoil";
+import { useAtomValue } from "jotai";
 import { communityState } from "../../../atoms/communitiesAtom";
 import About from "../../../components/Community/About";
 import PageContentLayout from "../../../components/Layout/PageContent";
@@ -15,8 +15,8 @@ const CreateCommmunityPostPage: NextPage = () => {
   const [user, loadingUser, error] = useAuthState(auth);
   const router = useRouter();
   const { community } = router.query;
-  // const visitedCommunities = useRecoilValue(communityState).visitedCommunities;
-  const communityStateValue = useRecoilValue(communityState);
+  // const visitedCommunities = useAtomValue(communityState).visitedCommunities;
+  const communityStateValue = useAtomValue(communityState);
   const { loading } = useCommunityData();
 
   /**
@@ -29,7 +29,6 @@ const CreateCommmunityPostPage: NextPage = () => {
     }
   }, [user, loadingUser, communityStateValue.currentCommunity]);
 
-  console.log("HERE IS USER", user, loadingUser);
 
   return (
     <PageContentLayout maxWidth="1060px">

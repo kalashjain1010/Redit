@@ -1,6 +1,6 @@
 import React from "react";
 import { MenuItem, Flex, Icon, Text, Box } from "@chakra-ui/react";
-import { FaReddit } from "react-icons/fa";
+import { CommunityGlyph } from "../../Brand/glyphs";
 import { GrAdd } from "react-icons/gr";
 import MenuListItem from "./MenuListItem";
 import { CommunitySnippet } from "../../../atoms/communitiesAtom";
@@ -13,13 +13,13 @@ type MyCommunitiesProps = {
 const MyCommunities: React.FC<MyCommunitiesProps> = ({ snippets, setOpen }) => {
   return (
     <Box mt={3} mb={3}>
-      <Text pl={3} mb={1} fontSize="7pt" fontWeight={500} color="gray.500">
+      <Text pl={3} mb={1} fontSize="7pt" fontWeight={500} color="muted">
         MY COMMUNITIES
       </Text>
       <MenuItem
         width="100%"
         fontSize="10pt"
-        _hover={{ bg: "gray.100" }}
+        _hover={{ bg: "subtle" }}
         onClick={() => setOpen(true)}
       >
         <Flex alignItems="center">
@@ -32,8 +32,8 @@ const MyCommunities: React.FC<MyCommunitiesProps> = ({ snippets, setOpen }) => {
           key={snippet.communityId}
           displayText={`r/${snippet.communityId}`}
           link={`r/${snippet.communityId}`}
-          icon={FaReddit}
-          iconColor="blue.500"
+          icon={CommunityGlyph}
+          iconColor="accent"
         />
       ))}
     </Box>

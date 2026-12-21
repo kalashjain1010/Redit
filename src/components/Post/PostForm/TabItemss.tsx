@@ -21,11 +21,11 @@ const TabItemss: React.FC<TabItemProps> = ({
       p="14px 0px"
       cursor="pointer"
       fontWeight={700}
-      color={selected ? "blue.500" : "gray.500"}
+      color={selected ? "accent" : "muted"}
       borderWidth={selected ? "0px 1px 2px 0px" : "0px 1px 1px 0px"}
-      borderBottomColor={selected ? "blue.500" : "gray.200"}
+      borderBottomColor={selected ? "accent" : "line"}
       borderRightColor="gray.200"
-      _hover={{ bg: "gray.50" }}
+      _hover={{ bg: "subtle" }}
       onClick={() => setSelectedTab(item.title)}
     >
       <Flex align="center" height="20px" mr={2}>

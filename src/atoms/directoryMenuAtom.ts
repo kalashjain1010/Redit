@@ -1,4 +1,4 @@
-import { atom } from "recoil";
+import { atom } from "jotai";
 import { IconType } from "react-icons";
 import { TiHome } from "react-icons/ti";
 
@@ -27,7 +27,4 @@ export const defaultMenuState: DirectoryMenuState = {
   selectedMenuItem: defaultMenuItem,
 };
 
-export const directoryMenuState = atom({
-  key: "directoryMenuState",
-  default: defaultMenuState,
-});
+export const directoryMenuState = atom(defaultMenuState);

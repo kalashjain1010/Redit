@@ -23,14 +23,14 @@ const MenuListItem: React.FC<DirectoryItemProps> = ({
     <MenuItem
       width="100%"
       fontSize="10pt"
-      _hover={{ bg: "gray.100" }}
+      _hover={{ bg: "subtle" }}
       onClick={() =>
         onSelectMenuItem({ displayText, link, icon, iconColor, imageURL })
       }
     >
       <Flex alignItems="center">
         {imageURL ? (
-          <Image borderRadius="full" boxSize="18px" src={imageURL} mr={2} />
+          <Image borderRadius="full" boxSize="18px" src={imageURL} alt="" mr={2} />
         ) : (
           <Icon fontSize={20} mr={2} as={icon} color={iconColor} />
         )}
