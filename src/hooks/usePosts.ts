@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   collection,
   deleteDoc,
   doc,
   getDocs,
-  onSnapshot,
+  increment,
   query,
   where,
   writeBatch,
@@ -14,9 +14,40 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { authModalState } from "../atoms/authModalAtom";
 import { Community, communityState } from "../atoms/communitiesAtom";
-import { Post, postState, PostVote } from "../atoms/postsAtom";
+import { Post, postState, PostState, PostVote } from "../atoms/postsAtom";
 import { auth, firestore, storage } from "../firebase/clientApp";
 import { useRouter } from "next/router";
+
+/**
+ * Applies a vote delta to every copy of the post held in state and
+ * replaces the current user's vote for it (or removes it if undefined).
+ */
+const applyVoteToState = (
+  prev: PostState,
+  postId: string,
+  communityId: string,
+  voteChange: number,
+  userVote?: PostVote
+): PostState => {
+  const bump = (item: Post) =>
+    item.id === postId
+      ? { ...item, voteStatus: item.voteStatus + voteChange }
+      : item;
+  const cached = prev.postsCache[communityId];
+
+  return {
+    ...prev,
+    postVotes: [
+      ...prev.postVotes.filter((item) => item.postId !== postId),
+      ...(userVote ? [userVote] : []),
+    ],
+    posts: prev.posts.map(bump),
+    postsCache: cached
+      ? { ...prev.postsCache, [communityId]: cached.map(bump) }
+      : prev.postsCache,
+    selectedPost: prev.selectedPost && bump(prev.selectedPost),
+  };
+};
 
 const usePosts = (communityData?: Community) => {
   const [user, loadingUser] = useAuthState(auth);
@@ -26,6 +57,7 @@ const usePosts = (communityData?: Community) => {
   const [error, setError] = useState("");
   const router = useRouter();
   const communityStateValue = useRecoilValue(communityState);
+  const votesInFlight = useRef(new Set<string>());
 
   const onSelectPost = (post: Post, postIdx: number) => {
     console.log("HERE IS STUFF", post, postIdx);
@@ -50,129 +82,77 @@ const usePosts = (communityData?: Community) => {
       return;
     }
 
-    const { voteStatus } = post;
-    // const existingVote = post.currentUserVoteStatus;
+    // Ignore clicks while a vote on this post is still being written,
+    // otherwise a double-click applies the same vote twice.
+    if (votesInFlight.current.has(post.id)) return;
+    votesInFlight.current.add(post.id);
+
     const existingVote = postStateValue.postVotes.find(
       (vote) => vote.postId === post.id
     );
 
-    // is this an upvote or a downvote?
-    // has this user voted on this post already? was it up or down?
+    const batch = writeBatch(firestore);
+    let voteChange: number;
+    let nextVote: PostVote | undefined;
+
+    if (!existingVote) {
+      // One vote doc per user per post, keyed by post id
+      const postVoteRef = doc(firestore, "users", user.uid, "postVotes", post.id);
+      nextVote = {
+        id: post.id,
+        postId: post.id,
+        communityId,
+        voteValue: vote,
+      };
+      batch.set(postVoteRef, nextVote);
+      voteChange = vote;
+    } else {
+      const postVoteRef = doc(
+        firestore,
+        "users",
+        user.uid,
+        "postVotes",
+        existingVote.id!
+      );
+      if (existingVote.voteValue === vote) {
+        batch.delete(postVoteRef);
+        voteChange = -vote;
+      } else {
+        nextVote = { ...existingVote, voteValue: vote };
+        batch.update(postVoteRef, { voteValue: vote });
+        voteChange = 2 * vote;
+      }
+    }
+
+    batch.update(doc(firestore, "posts", post.id), {
+      voteStatus: increment(voteChange),
+    });
+
+    setPostStateValue((prev) =>
+      applyVoteToState(prev, post.id, communityId, voteChange, nextVote)
+    );
 
     try {
-      let voteChange = vote;
-      const batch = writeBatch(firestore);
-
-      const updatedPost = { ...post };
-      const updatedPosts = [...postStateValue.posts];
-      let updatedPostVotes = [...postStateValue.postVotes];
-
-      // New vote
-      if (!existingVote) {
-        const postVoteRef = doc(
-          collection(firestore, "users", `${user.uid}/postVotes`)
-        );
-
-        const newVote: PostVote = {
-          id: postVoteRef.id,
-          postId: post.id,
-          communityId,
-          voteValue: vote,
-        };
-
-        console.log("NEW VOTE!!!", newVote);
-
-        // newVote.id = postVoteRef.id;
-
-        batch.set(postVoteRef, newVote);
-
-        updatedPost.voteStatus = voteStatus + vote;
-        updatedPostVotes = [...updatedPostVotes, newVote];
-      }
-      // Removing existing vote
-      else {
-        // Used for both possible cases of batch writes
-        const postVoteRef = doc(
-          firestore,
-          "users",
-          `${user.uid}/postVotes/${existingVote.id}`
-        );
-
-        // Removing vote
-        if (existingVote.voteValue === vote) {
-          voteChange *= -1;
-          updatedPost.voteStatus = voteStatus - vote;
-          updatedPostVotes = updatedPostVotes.filter(
-            (vote) => vote.id !== existingVote.id
-          );
-          batch.delete(postVoteRef);
-        }
-        // Changing vote
-        else {
-          voteChange = 2 * vote;
-          updatedPost.voteStatus = voteStatus + 2 * vote;
-          const voteIdx = postStateValue.postVotes.findIndex(
-            (vote) => vote.id === existingVote.id
-          );
-          // console.log("HERE IS VOTE INDEX", voteIdx);
-
-          // Vote was found - findIndex returns -1 if not found
-          if (voteIdx !== -1) {
-            updatedPostVotes[voteIdx] = {
-              ...existingVote,
-              voteValue: vote,
-            };
-          }
-          batch.update(postVoteRef, {
-            voteValue: vote,
-          });
-        }
-      }
-
-      let updatedState = { ...postStateValue, postVotes: updatedPostVotes };
-
-      const postIdx = postStateValue.posts.findIndex(
-        (item) => item.id === post.id
-      );
-
-      // if (postIdx !== undefined) {
-      updatedPosts[postIdx!] = updatedPost;
-      updatedState = {
-        ...updatedState,
-        posts: updatedPosts,
-        postsCache: {
-          ...updatedState.postsCache,
-          [communityId]: updatedPosts,
-        },
-      };
-      // }
-
-      if (updatedState.selectedPost) {
-        updatedState = {
-          ...updatedState,
-          selectedPost: updatedPost,
-        };
-      }
-
-      setPostStateValue(updatedState);
-
-      // Update database
-      const postRef = doc(firestore, "posts", post.id);
-      batch.update(postRef, { voteStatus: voteStatus + voteChange });
       await batch.commit();
     } catch (error) {
       console.log("onVote error", error);
+      setPostStateValue((prev) =>
+        applyVoteToState(prev, post.id, communityId, -voteChange, existingVote)
+      );
+    } finally {
+      votesInFlight.current.delete(post.id);
     }
   };
 
   const onDeletePost = async (post: Post): Promise<boolean> => {
-    console.log("DELETING POST: ", post.id);
-
     try {
-      // if post has an image url, delete it from storage
+      // Image goes first: storage rules need the post doc to verify the creator
       if (post.imageURL) {
-        const imageRef = ref(storage, `posts/${post.id}/image`);
-        await deleteObject(imageRef);
+        try {
+          await deleteObject(ref(storage, `posts/${post.id}/image`));
+        } catch (error: any) {
+          if (error?.code !== "storage/object-not-found") throw error;
+        }
       }
 
       // delete post from posts collection
@@ -229,7 +209,7 @@ const usePosts = (communityData?: Community) => {
   };
 
   useEffect(() => {
-    if (!user?.uid || !communityStateValue.currentCommunity) return;
+    if (!user?.uid || !communityStateValue.currentCommunity?.id) return;
     getCommunityPostVotes(communityStateValue.currentCommunity.id);
   }, [user, communityStateValue.currentCommunity]);
 

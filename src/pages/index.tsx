@@ -145,13 +145,13 @@ const Home: NextPage = () => {
     setLoading(false);
   };
 
-  const getUserPostVotes = async () => {
+  const getUserPostVotes = () => {
     const postIds = postStateValue.posts.map((post) => post.id);
     const postVotesQuery = query(
       collection(firestore, `users/${user?.uid}/postVotes`),
       where("postId", "in", postIds)
     );
-    const unsubscribe = onSnapshot(postVotesQuery, (querySnapshot) => {
+    return onSnapshot(postVotesQuery, (querySnapshot) => {
       const postVotes = querySnapshot.docs.map((postVote) => ({
         id: postVote.id,
         ...postVote.data(),
@@ -162,8 +162,6 @@ const Home: NextPage = () => {
         postVotes: postVotes as PostVote[],
       }));
     });
-
-    return () => unsubscribe();
   };
 
   useEffect(() => {
@@ -185,18 +183,22 @@ const Home: NextPage = () => {
     }
   }, [user, loadingUser]);
 
+  // Resubscribe only when the set of posts changes, not on every vote count update
+  const feedPostIds = postStateValue.posts.map((post) => post.id).join(",");
+
   useEffect(() => {
-    if (!user?.uid || !postStateValue.posts.length) return;
-    getUserPostVotes();
+    if (!user?.uid || !feedPostIds) return;
+    const unsubscribe = getUserPostVotes();
 
     // Clear postVotes on dismount
     return () => {
+      unsubscribe();
       setPostStateValue((prev) => ({
         ...prev,
         postVotes: [],
       }));
     };
-  }, [postStateValue.posts, user?.uid]);
+  }, [feedPostIds, user?.uid]);
 
   return (
     <PageContentLayout>
