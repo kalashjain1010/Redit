@@ -1,0 +1,113 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function snippetPath(communityId) {
+      return /databases/$(database)/documents/users/$(request.auth.uid)/communitySnippets/$(communityId);
+    }
+
+    // The current user's vote on a post (0 if none), before or after this request.
+    function userVote(postId, after) {
+      let path = /databases/$(database)/documents/users/$(request.auth.uid)/postVotes/$(postId);
+      return after
+        ? (existsAfter(path) ? getAfter(path).data.voteValue : 0)
+        : (exists(path) ? get(path).data.voteValue : 0);
+    }
+
+    // User docs are written by the createUserDocument Cloud Function (Admin SDK).
+    match /users/{userId} {
+      allow read: if isUser(userId);
+
+      match /communitySnippets/{communityId} {
+        allow read, delete: if isUser(userId);
+        allow create, update: if isUser(userId)
+          && request.resource.data.communityId == communityId;
+      }
+
+      // One vote per user per post: the doc id must be the post id.
+      match /postVotes/{postId} {
+        allow read, delete: if isUser(userId);
+        allow create, update: if isUser(userId)
+          && request.resource.data.postId == postId
+          && request.resource.data.voteValue in [1, -1];
+      }
+    }
+
+    match /communities/{communityId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && communityId.matches('^[A-Za-z0-9_]{3,21}$')
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.numberOfMembers == 1
+        && request.resource.data.privacyType in ['public', 'restricted', 'private'];
+
+      // Creator can change the community image.
+      allow update: if isUser(resource.data.creatorId) && onlyChanges(['imageURL']);
+
+      // Member count may only move by one, together with the caller's own snippet.
+      allow update: if signedIn() && onlyChanges(['numberOfMembers'])
+        && (
+          (request.resource.data.numberOfMembers == resource.data.numberOfMembers + 1
+            && !exists(snippetPath(communityId))
+            && existsAfter(snippetPath(communityId)))
+          ||
+          (request.resource.data.numberOfMembers == resource.data.numberOfMembers - 1
+            && exists(snippetPath(communityId))
+            && !existsAfter(snippetPath(communityId)))
+        );
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.voteStatus == 0
+        && request.resource.data.numberOfComments == 0
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && exists(/databases/$(database)/documents/communities/$(request.resource.data.communityId));
+
+      // Creator attaches the uploaded image URL after creating the post.
+      allow update: if isUser(resource.data.creatorId) && onlyChanges(['imageURL']);
+
+      // voteStatus must move by exactly the change in the caller's own vote doc.
+      allow update: if signedIn() && onlyChanges(['voteStatus'])
+        && request.resource.data.voteStatus - resource.data.voteStatus
+          == userVote(postId, true) - userVote(postId, false)
+        && request.resource.data.voteStatus != resource.data.voteStatus;
+
+      allow update: if signedIn() && onlyChanges(['numberOfComments'])
+        && (request.resource.data.numberOfComments - resource.data.numberOfComments) in [1, -1];
+
+      allow delete: if isUser(resource.data.creatorId);
+    }
+
+    match /comments/{commentId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 10000
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId));
+
+      allow delete: if isUser(resource.data.creatorId);
+    }
+  }
+}
