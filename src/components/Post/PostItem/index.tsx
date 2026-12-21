@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Flex,
   Icon,
+  IconButton,
   Image,
   Skeleton,
   Spinner,
@@ -27,7 +28,7 @@ import Link from "next/link";
 export type PostItemContentProps = {
   post: Post;
   onVote: (
-    event: React.MouseEvent<SVGElement, MouseEvent>,
+    event: React.MouseEvent<HTMLElement, MouseEvent>,
     post: Post,
     vote: number,
     communityId: string,
@@ -66,12 +67,11 @@ const PostItem: React.FC<PostItemContentProps> = ({
       const success = await onDeletePost(post);
       if (!success) throw new Error("Failed to delete post");
 
-      console.log("Post successfully deleted");
 
       // Could proably move this logic to onDeletePost function
       if (router) router.back();
     } catch (error: any) {
-      console.log("Error deleting post", error.message);
+      console.error("Error deleting post", error.message);
       /**
        * Don't need to setLoading false if no error
        * as item will be removed from DOM
@@ -99,27 +99,47 @@ const PostItem: React.FC<PostItemContentProps> = ({
         width="40px"
         borderRadius={singlePostView ? "0" : "3px 0px 0px 3px"}
       >
-        <Icon
-          as={
-            userVoteValue === 1 ? IoArrowUpCircleSharp : IoArrowUpCircleOutline
+        <IconButton
+          aria-label="Upvote"
+          aria-pressed={userVoteValue === 1}
+          variant="unstyled"
+          minW="auto"
+          height="auto"
+          display="flex"
+          icon={
+            <Icon
+              as={
+                userVoteValue === 1
+                  ? IoArrowUpCircleSharp
+                  : IoArrowUpCircleOutline
+              }
+              fontSize={22}
+            />
           }
           color={userVoteValue === 1 ? "brand.100" : "gray.400"}
-          fontSize={22}
-          cursor="pointer"
           onClick={(event) => onVote(event, post, 1, post.communityId)}
         />
         <Text fontSize="9pt" fontWeight={600}>
           {post.voteStatus}
         </Text>
-        <Icon
-          as={
-            userVoteValue === -1
-              ? IoArrowDownCircleSharp
-              : IoArrowDownCircleOutline
+        <IconButton
+          aria-label="Downvote"
+          aria-pressed={userVoteValue === -1}
+          variant="unstyled"
+          minW="auto"
+          height="auto"
+          display="flex"
+          icon={
+            <Icon
+              as={
+                userVoteValue === -1
+                  ? IoArrowDownCircleSharp
+                  : IoArrowDownCircleOutline
+              }
+              fontSize={22}
+            />
           }
           color={userVoteValue === -1 ? "#4379FF" : "gray.400"}
-          fontSize={22}
-          cursor="pointer"
           onClick={(event) => onVote(event, post, -1, post.communityId)}
         />
       </Flex>

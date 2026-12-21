@@ -60,7 +60,6 @@ const usePosts = (communityData?: Community) => {
   const votesInFlight = useRef(new Set<string>());
 
   const onSelectPost = (post: Post, postIdx: number) => {
-    console.log("HERE IS STUFF", post, postIdx);
 
     setPostStateValue((prev) => ({
       ...prev,
@@ -70,7 +69,7 @@ const usePosts = (communityData?: Community) => {
   };
 
   const onVote = async (
-    event: React.MouseEvent<SVGElement, MouseEvent>,
+    event: React.MouseEvent<HTMLElement, MouseEvent>,
     post: Post,
     vote: number,
     communityId: string
@@ -135,7 +134,7 @@ const usePosts = (communityData?: Community) => {
     try {
       await batch.commit();
     } catch (error) {
-      console.log("onVote error", error);
+      console.error("onVote error", error);
       setPostStateValue((prev) =>
         applyVoteToState(prev, post.id, communityId, -voteChange, existingVote)
       );
@@ -177,7 +176,7 @@ const usePosts = (communityData?: Community) => {
        */
       return true;
     } catch (error) {
-      console.log("THERE WAS AN ERROR", error);
+      console.error("THERE WAS AN ERROR", error);
       return false;
     }
   };
