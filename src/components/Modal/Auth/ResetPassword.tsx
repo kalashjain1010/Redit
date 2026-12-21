@@ -20,8 +20,8 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ toggleView }) => {
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    await sendPasswordResetEmail(email);
-    setSuccess(true);
+    const sent = await sendPasswordResetEmail(email);
+    if (sent) setSuccess(true);
   };
   return (
     <Flex direction="column" alignItems="center" width="100%">
