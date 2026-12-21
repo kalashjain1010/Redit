@@ -13,7 +13,7 @@ const Layout: React.FC <PropsWithChildren> = ({children}) => {
     <>
       
       <Navbar/>
-      <Box paddingTop={"50px"}>
+      <Box as="main" paddingTop="56px">
 
       {children}
       </Box>

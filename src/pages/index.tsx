@@ -21,10 +21,10 @@ import CreatePostLink from "../components/Community/CreatePostLink";
 import Recommendations from "../components/Community/Recommendations";
 import PageContentLayout from "../components/Layout/PageContent";
 import PostLoader from "../components/Post/Loader";
+import EmptyState from "../components/Post/EmptyState";
 import PostItem from "../components/Post/PostItem";
 import { auth, firestore } from "../firebase/clientApp";
 import usePosts from "../hooks/usePosts";
-import Premium from "../components/Community/Premium";
 import PersonalHome from "../components/Community/PersonalHome";
 
 const Home: NextPage = () => {
@@ -200,6 +200,15 @@ const Home: NextPage = () => {
         <CreatePostLink />
         {loading ? (
           <PostLoader />
+        ) : !postStateValue.posts.length ? (
+          <EmptyState
+            title="Nothing here yet"
+            hint={
+              user
+                ? "Join a community from Top Communities, or create your own, and new posts will show up here."
+                : "No one has posted yet. Sign up and start the first conversation."
+            }
+          />
         ) : (
           <Stack>
             {postStateValue.posts.map((post: Post, index) => (
@@ -224,7 +233,6 @@ const Home: NextPage = () => {
       </>
       <Stack spacing={5} position="sticky" top="14px">
         <Recommendations />
-        <Premium />
         <PersonalHome />
       </Stack>
     </PageContentLayout>

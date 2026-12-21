@@ -66,7 +66,7 @@ const Directory: React.FC = () => {
                   </Box>
                 </>
               </Flex>
-              <ChevronDownIcon color="gray.500" />
+              <ChevronDownIcon color="muted" />
             </Flex>
           </MenuButton>
           <MenuList maxHeight="300px" overflow="scroll" overflowX="hidden">

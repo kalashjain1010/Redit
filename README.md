@@ -1,6 +1,8 @@
-# Redit
+# Threadly
 
-A Reddit clone built with Next.js, Chakra UI and Firebase. Users can sign up, create and join communities, post text and images, vote, and comment.
+A community discussion app built with Next.js, Chakra UI and Firebase. Users can sign up, create and join communities, post text and images, vote, and comment.
+
+![Threadly home feed](docs/screenshots/home-light.png)
 
 ## Features
 
@@ -10,15 +12,18 @@ A Reddit clone built with Next.js, Chakra UI and Firebase. Users can sign up, cr
 - **Voting**: upvote / downvote / change / remove, with atomic counters and one vote per user per post
 - **Comments**: comment on posts, delete your own comments, comment counts
 - **Home feed**: posts from communities you've joined, or the top-voted posts when logged out
+- **Community search**: type in the header to jump to a community by name
+- **Summarize thread**: one click summarizes a post and its replies with Chrome's built-in, on-device Summarizer. It is free, needs no API key, and the text never leaves the browser. The button only appears in browsers that support it
+- **Dark mode**: follows the system setting, with a toggle in the header
 - **Security rules**: Firestore and Storage rules that enforce ownership and keep vote and member counts consistent
 
 ## Tech stack
 
 | Layer | Tools |
 | --- | --- |
-| Frontend | Next.js 15 (pages router), React 18, TypeScript |
+| Frontend | Next.js 16 (pages router), React 19, TypeScript |
 | UI | Chakra UI 2, Emotion, react-icons |
-| State | Recoil |
+| State | Jotai |
 | Backend | Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions |
 
 ## Getting started
@@ -103,11 +108,17 @@ Then run `npm run emulators` (Auth on :9099, Firestore on :8088, Storage on :919
 2. Add the six `NEXT_PUBLIC_FIREBASE_*` variables under *Settings → Environment Variables*.
 3. Deploy, then add the Vercel domain to *Firebase console → Authentication → Settings → Authorized domains* so Google sign-in works.
 
+## Screenshots
+
+| Dark mode | Mobile |
+| --- | --- |
+| ![Dark mode](docs/screenshots/home-dark.png) | ![Mobile](docs/screenshots/home-mobile.png) |
+
 ## Project structure
 
 ```
 src/
-  atoms/       Recoil state (auth modal, communities, posts, directory)
+  atoms/       Jotai state (auth modal, communities, posts, directory)
   components/  UI: Navbar, Community, Post, Modal, Layout
   firebase/    Firebase client init and auth error messages
   hooks/       useCommunityData, usePosts, useDirectory, useSelectFile

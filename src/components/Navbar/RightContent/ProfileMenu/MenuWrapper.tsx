@@ -18,9 +18,8 @@ import { auth } from "../../../../firebase/clientApp";
 import NoUserList from "./NoUserList";
 import UserList from "./UserList";
 
-import { FaRedditSquare } from "react-icons/fa";
+import { UserGlyph } from "../../../Brand/glyphs";
 import { VscAccount } from "react-icons/vsc";
-import { IoSparkles } from "react-icons/io5";
 
 type MenuWrapperProps = {};
 
@@ -33,7 +32,8 @@ const MenuWrapper: React.FC<MenuWrapperProps> = () => {
         cursor="pointer"
         padding="0px 6px"
         borderRadius="4px"
-        _hover={{ outline: "1px solid", outlineColor: "gray.200" }}
+        _hover={{ bg: "subtle" }}
+        aria-label="Account menu"
       >
         <Flex alignItems="center">
           <Flex alignItems="center">
@@ -42,30 +42,26 @@ const MenuWrapper: React.FC<MenuWrapperProps> = () => {
                 <Icon
                   fontSize={24}
                   mr={1}
-                  color="gray.300"
-                  as={FaRedditSquare}
+                  color="faint"
+                  as={UserGlyph}
                 />
                 <Box
                   display={{ base: "none", lg: "flex" }}
                   flexDirection="column"
                   fontSize="8pt"
                   alignItems="flex-start"
-                  mr={8}
+                  mr={3}
                 >
                   <Text fontWeight={700}>
                     {user?.displayName || user?.email?.split("@")[0]}
                   </Text>
-                  <Flex alignItems="center">
-                    <Icon as={IoSparkles} color="brand.100" mr={1} />
-                    <Text color="gray.400">1 karma</Text>
-                  </Flex>
                 </Box>
               </>
             ) : (
-              <Icon fontSize={24} mr={1} color="gray.400" as={VscAccount} />
+              <Icon fontSize={24} mr={1} color="faint" as={VscAccount} />
             )}
           </Flex>
-          <ChevronDownIcon color="gray.500" />
+          <ChevronDownIcon color="muted" />
         </Flex>
       </MenuButton>
       <MenuList>

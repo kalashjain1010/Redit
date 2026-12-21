@@ -10,7 +10,7 @@ import {
 } from "@chakra-ui/react";
 import { Timestamp } from "firebase/firestore";
 import moment from "moment";
-import { FaReddit } from "react-icons/fa";
+import { UserGlyph } from "../../Brand/glyphs";
 import {
   IoArrowDownCircleOutline,
   IoArrowUpCircleOutline,
@@ -61,7 +61,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
   return (
     <Flex>
       <Box mr={2}>
-        <Icon as={FaReddit} fontSize={30} color="gray.300" />
+        <Icon as={UserGlyph} fontSize={30} color="faint" />
       </Box>
       <Stack spacing={1}>
         <Stack direction="row" align="center" spacing={2} fontSize="8pt">
@@ -72,7 +72,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
             {comment.creatorDisplayText}
           </Text>
           {comment.createdAt?.seconds && (
-            <Text color="gray.600">
+            <Text color="muted">
               {moment(new Date(comment.createdAt?.seconds * 1000)).fromNow()}
             </Text>
           )}
@@ -84,18 +84,18 @@ const CommentItem: React.FC<CommentItemProps> = ({
           align="center"
           cursor="pointer"
           fontWeight={600}
-          color="gray.500"
+          color="muted"
         >
           <Icon as={IoArrowUpCircleOutline} />
           <Icon as={IoArrowDownCircleOutline} />
           {userId === comment.creatorId && (
             <>
-              <Text fontSize="9pt" _hover={{ color: "blue.500" }}>
+              <Text fontSize="9pt" _hover={{ color: "accent" }}>
                 Edit
               </Text>
               <Text
                 fontSize="9pt"
-                _hover={{ color: "blue.500" }}
+                _hover={{ color: "accent" }}
                 onClick={() => onDeleteComment(comment)}
               >
                 Delete

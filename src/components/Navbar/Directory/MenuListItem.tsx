@@ -23,7 +23,7 @@ const MenuListItem: React.FC<DirectoryItemProps> = ({
     <MenuItem
       width="100%"
       fontSize="10pt"
-      _hover={{ bg: "gray.100" }}
+      _hover={{ bg: "subtle" }}
       onClick={() =>
         onSelectMenuItem({ displayText, link, icon, iconColor, imageURL })
       }

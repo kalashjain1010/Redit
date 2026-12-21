@@ -7,7 +7,7 @@ import {
   DirectoryMenuItem,
   directoryMenuState,
 } from "../atoms/directoryMenuAtom";
-import { FaReddit } from "react-icons/fa";
+import { CommunityGlyph } from "../components/Brand/glyphs";
 
 const useDirectory = () => {
   const [directoryState, setDirectoryState] =
@@ -49,8 +49,8 @@ const useDirectory = () => {
         selectedMenuItem: {
           displayText: `r/${existingCommunity.id}`,
           link: `r/${existingCommunity.id}`,
-          icon: FaReddit,
-          iconColor: "blue.500",
+          icon: CommunityGlyph,
+          iconColor: "accent",
           imageURL: existingCommunity.imageURL,
         },
       }));

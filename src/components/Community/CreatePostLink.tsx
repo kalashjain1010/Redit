@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import React from "react";
 import { BsLink45Deg } from "react-icons/bs";
-import { FaReddit } from "react-icons/fa";
+import { UserGlyph } from "../Brand/glyphs";
 import { IoImageOutline } from "react-icons/io5";
 import useDirectory from "../../hooks/useDirectory";
 
@@ -27,32 +27,33 @@ const CreatePostLink: React.FC<CreatePostProps> = () => {
     <Flex
       justify="space-evenly"
       align="center"
-      bg="white"
+      bg="card"
       height="56px"
-      borderRadius={4}
+      borderRadius="card"
       border="1px solid"
-      borderColor="gray.300"
+      borderColor="line"
       p={2}
       mb={4}
     >
-      <Icon as={FaReddit} fontSize={36} color="gray.300" mr={4} />
+      <Icon as={UserGlyph} fontSize={36} color="faint" mr={4} />
       <Input
         placeholder="Create Post"
+        aria-label="Create a post"
         fontSize="10pt"
-        _placeholder={{ color: "gray.500" }}
+        _placeholder={{ color: "muted" }}
         _hover={{
-          bg: "white",
+          bg: "card",
           border: "1px solid",
-          borderColor: "blue.500",
+          borderColor: "accent",
         }}
         _focus={{
           outline: "none",
-          bg: "white",
+          bg: "card",
           border: "1px solid",
-          borderColor: "blue.500",
+          borderColor: "accent",
         }}
-        bg="gray.50"
-        borderColor="gray.200"
+        bg="subtle"
+        borderColor="line"
         height="36px"
         borderRadius={4}
         mr={4}
@@ -62,10 +63,10 @@ const CreatePostLink: React.FC<CreatePostProps> = () => {
         as={IoImageOutline}
         fontSize={24}
         mr={4}
-        color="gray.400"
+        color="faint"
         cursor="pointer"
       />
-      <Icon as={BsLink45Deg} fontSize={24} color="gray.400" cursor="pointer" />
+      <Icon as={BsLink45Deg} fontSize={24} color="faint" cursor="pointer" />
     </Flex>
   );
 };

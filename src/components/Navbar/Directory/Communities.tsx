@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Box, Flex, Icon, MenuItem, Text } from "@chakra-ui/react";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { FaReddit } from "react-icons/fa";
+import { CommunityGlyph } from "../../Brand/glyphs";
 import { GrAdd } from "react-icons/gr";
 import { useAtomValue } from "jotai";
 import { communityState } from "../../../atoms/communitiesAtom";
@@ -30,7 +30,7 @@ const Communities: React.FC<CommunitiesProps> = ({ menuOpen }) => {
       <MyCommunities snippets={snippetState} setOpen={setOpen} /> */}
       {mySnippets.find((item) => item.isModerator) && (
         <Box mt={3} mb={4}>
-          <Text pl={3} mb={1} fontSize="7pt" fontWeight={500} color="gray.500">
+          <Text pl={3} mb={1} fontSize="7pt" fontWeight={500} color="muted">
             MODERATING
           </Text>
           {mySnippets
@@ -40,20 +40,20 @@ const Communities: React.FC<CommunitiesProps> = ({ menuOpen }) => {
                 key={snippet.communityId}
                 displayText={`r/${snippet.communityId}`}
                 link={`/r/${snippet.communityId}`}
-                icon={FaReddit}
-                iconColor="brand.100"
+                icon={CommunityGlyph}
+                iconColor="upvote"
               />
             ))}
         </Box>
       )}
       <Box mt={3} mb={4}>
-        <Text pl={3} mb={1} fontSize="7pt" fontWeight={500} color="gray.500">
+        <Text pl={3} mb={1} fontSize="7pt" fontWeight={500} color="muted">
           MY COMMUNITIES
         </Text>
         <MenuItem
           width="100%"
           fontSize="10pt"
-          _hover={{ bg: "gray.100" }}
+          _hover={{ bg: "subtle" }}
           onClick={() => setOpen(true)}
         >
           <Flex alignItems="center">
@@ -64,10 +64,10 @@ const Communities: React.FC<CommunitiesProps> = ({ menuOpen }) => {
         {mySnippets.map((snippet) => (
           <MenuListItem
             key={snippet.communityId}
-            icon={FaReddit}
+            icon={CommunityGlyph}
             displayText={`r/${snippet.communityId}`}
             link={`/r/${snippet.communityId}`}
-            iconColor="blue.500"
+            iconColor="accent"
             imageURL={snippet.imageURL}
           />
         ))}

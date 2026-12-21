@@ -2,44 +2,36 @@ import type { ComponentStyleConfig } from "@chakra-ui/theme";
 
 export const Button: ComponentStyleConfig = {
   baseStyle: {
-    borderRadius: "60px",
-    fontSize: "10pt",
-    fontWeight: 700,
-    _focus: {
-      boxShadow: "none",
-    },
-
-
+    borderRadius: "full",
+    fontWeight: 600,
   },
   sizes: {
-    sm: {
-      fontSize: "8pt",
-    },
-    md: {
-      fontSize: "10pt",
-      // height: "28px",
-    },
+    sm: { fontSize: "sm" },
+    md: { fontSize: "sm" },
   },
   variants: {
     solid: {
       color: "white",
-      bg: "blue.500",
-      _hover: {
-        bg: "blue.400",
+      bg: "brand.600",
+      _hover: { bg: "brand.500", _disabled: { bg: "brand.600" } },
+      _active: { bg: "brand.700" },
+      _dark: {
+        color: "gray.900",
+        bg: "brand.300",
+        _hover: { bg: "brand.200", _disabled: { bg: "brand.300" } },
       },
     },
     outline: {
-      color: "blue.500",
+      color: "accent",
       border: "1px solid",
-      borderColor: "blue.500",
+      borderColor: "accent",
+      _hover: { bg: "subtle" },
     },
     oauth: {
-      height: "34px",
+      height: "40px",
       border: "1px solid",
-      borderColor: "gray.300",
-      _hover: {
-        bg: "gray.50",
-      },
+      borderColor: "line",
+      _hover: { bg: "subtle" },
     },
   },
 };

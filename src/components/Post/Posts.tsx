@@ -15,6 +15,7 @@ import { authModalState } from "../../atoms/authModalAtom";
 import { Community } from "../../atoms/communitiesAtom";
 import { firestore } from "../../firebase/clientApp";
 import PostLoader from "./Loader";
+import EmptyState from "./EmptyState";
 import { Post, postState, PostVote } from "../../atoms/postsAtom";
 import PostItem from "./PostItem";
 import { useRouter } from "next/router";
@@ -255,6 +256,11 @@ const Posts: React.FC<PostsProps> = ({
     <>
       {loading ? (
         <PostLoader />
+      ) : !postStateValue.posts.length ? (
+        <EmptyState
+          title="No posts yet"
+          hint={`Be the first to start a conversation in r/${communityData?.id}.`}
+        />
       ) : (
         <Stack>
           {postStateValue.posts.map((post: Post, index) => (

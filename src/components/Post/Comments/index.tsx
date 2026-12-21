@@ -25,6 +25,7 @@ import { Post, postState } from "../../../atoms/postsAtom";
 import { firestore } from "../../../firebase/clientApp";
 import CommentItem, { Comment } from "./CommentItem";
 import CommentInput from "./Input";
+import SummarizeThread from "./SummarizeThread";
 
 type CommentsProps = {
   user?: User | null;
@@ -163,7 +164,7 @@ const Comments: React.FC<CommentsProps> = ({
   }, [selectedPost.id]);
 
   return (
-    <Box bg="white" p={2} borderRadius="0px 0px 4px 4px">
+    <Box bg="card" p={2} borderRadius="0px 0px 14px 14px">
       <Flex
         direction="column"
         pl={10}
@@ -184,7 +185,7 @@ const Comments: React.FC<CommentsProps> = ({
         {commentFetchLoading ? (
           <>
             {[0, 1, 2].map((item) => (
-              <Box key={item} padding="6" bg="white">
+              <Box key={item} padding="6" bg="card">
                 <SkeletonCircle size="10" />
                 <SkeletonText mt="4" noOfLines={2} spacing="4" />
               </Box>
@@ -194,6 +195,14 @@ const Comments: React.FC<CommentsProps> = ({
           <>
             {!!comments.length ? (
               <>
+                <SummarizeThread
+                  text={[
+                    `Post: ${selectedPost.title}`,
+                    selectedPost.body,
+                    "Replies:",
+                    ...comments.map((c) => `- ${c.creatorDisplayText}: ${c.text}`),
+                  ].join("\n")}
+                />
                 {comments.map((item: Comment) => (
                   <CommentItem
                     key={item.id}
@@ -210,11 +219,11 @@ const Comments: React.FC<CommentsProps> = ({
                 justify="center"
                 align="center"
                 borderTop="1px solid"
-                borderColor="gray.100"
+                borderColor="line"
                 p={20}
               >
-                <Text fontWeight={700} opacity={0.3}>
-                  No Comments Yet
+                <Text fontWeight={600} color="muted">
+                  No comments yet. Start the conversation.
                 </Text>
               </Flex>
             )}

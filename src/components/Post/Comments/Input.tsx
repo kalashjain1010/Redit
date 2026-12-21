@@ -32,14 +32,15 @@ const CommentInput: React.FC<CommentInputProps> = ({
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             placeholder="What are your thoughts?"
+            aria-label="Comment"
             fontSize="10pt"
             borderRadius={4}
             minHeight="160px"
             pb={10}
-            _placeholder={{ color: "gray.500" }}
+            _placeholder={{ color: "muted" }}
             _focus={{
               outline: "none",
-              bg: "white",
+              bg: "card",
               border: "1px solid black",
             }}
           />
@@ -49,7 +50,7 @@ const CommentInput: React.FC<CommentInputProps> = ({
             right={0.1}
             bottom="1px"
             justify="flex-end"
-            bg="gray.100"
+            bg="subtle"
             p="6px 8px"
             borderRadius="0px 0px 4px 4px"
           >
@@ -69,7 +70,7 @@ const CommentInput: React.FC<CommentInputProps> = ({
           justify="space-between"
           borderRadius={2}
           border="1px solid"
-          borderColor="gray.100"
+          borderColor="line"
           p={4}
         >
           <Text fontWeight={600}>Log in or sign up to leave a comment</Text>

@@ -46,7 +46,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           align="center"
           p={20}
           border="1px dashed"
-          borderColor="gray.200"
+          borderColor="line"
           borderRadius={4}
           width="100%"
         >

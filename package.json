@@ -1,5 +1,5 @@
 {
-  "name": "reddit-firebase",
+  "name": "threadly",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,7 +14,7 @@
     "@chakra-ui/react": "^2.10.10",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@fontsource/open-sans": "^4.5.14",
+    "@fontsource-variable/inter": "^5.3.2",
     "firebase": "^13.5.1",
     "framer-motion": "^11.18.2",
     "jotai": "^2.20.3",
