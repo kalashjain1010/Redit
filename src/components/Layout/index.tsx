@@ -13,6 +13,11 @@ const Layout: React.FC <PropsWithChildren> = ({children}) => {
     <>
       
       <Navbar/>
+      {process.env.NEXT_PUBLIC_THREADLY_DEMO === "1" ? (
+        <Box bg="brand.100" px={4} py={2} fontSize="sm" textAlign="center">
+          Demo stays in this browser. Sign in with any email.
+        </Box>
+      ) : null}
       <Box as="main" paddingTop="56px">
 
       {children}
