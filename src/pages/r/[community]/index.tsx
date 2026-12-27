@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import type { GetServerSidePropsContext, NextPage } from "next";
 import { useAuthState } from "react-firebase-hooks/auth";
@@ -14,7 +14,7 @@ import Posts from "../../../components/Post/Posts";
 import { auth, firestore } from "../../../firebase/clientApp";
 
 interface CommunityPageProps {
-  communityData: Community;
+  communityData: Community | { id: string } | "";
 }
 
 const CommunityPage: NextPage<CommunityPageProps> = ({ communityData }) => {
@@ -39,27 +39,58 @@ const CommunityPage: NextPage<CommunityPageProps> = ({ communityData }) => {
   //   }
   // }, [communityData]);
 
+  const [demoCommunity, setDemoCommunity] = useState<Community | { id: string } | "">(
+    communityData
+  );
+
   useEffect(() => {
-    setCommunityStateValue((prev) => ({
-      ...prev,
-      currentCommunity: communityData,
-    }));
+    // Demo store lives in the browser, so the server render only knows the id.
+    if (
+      process.env.NEXT_PUBLIC_THREADLY_DEMO === "1" &&
+      typeof communityData === "object" &&
+      communityData.id &&
+      !("creatorId" in communityData)
+    ) {
+      getDoc(doc(firestore, "communities", communityData.id)).then((snap) => {
+        setDemoCommunity(
+          snap.exists() ? ({ id: snap.id, ...snap.data() } as Community) : ""
+        );
+      });
+      return;
+    }
+    setDemoCommunity(communityData);
   }, [communityData]);
 
+  const community =
+    demoCommunity && typeof demoCommunity === "object" && "creatorId" in demoCommunity
+      ? demoCommunity
+      : null;
+
+  useEffect(() => {
+    if (!community) return;
+    setCommunityStateValue((prev) => ({
+      ...prev,
+      currentCommunity: community,
+    }));
+  }, [community]);
+
   // Community was not found in the database
-  if (!communityData) {
+  if (demoCommunity === "") {
     return <CommunityNotFound />;
+  }
+  if (!community) {
+    return null;
   }
 
   return (
     <>
-      <Header communityData={communityData} />
+      <Header communityData={community} />
       <PageContentLayout>
         {/* Left Content */}
         <>
           <CreatePostLink />
           <Posts
-            communityData={communityData}
+            communityData={community}
             userId={user?.uid}
             loadingUser={loadingUser}
           />
@@ -68,9 +99,9 @@ const CommunityPage: NextPage<CommunityPageProps> = ({ communityData }) => {
         <>
           <About
             communityData={
-              communityStateValue.currentCommunity?.id === communityData.id
+              communityStateValue.currentCommunity?.id === community.id
                 ? communityStateValue.currentCommunity
-                : communityData
+                : community
             }
           />
         </>
@@ -92,7 +123,10 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     const communityDoc = await getDoc(communityDocRef);
     return {
       props: {
-        communityData: communityDoc.exists()
+        communityData:
+          process.env.NEXT_PUBLIC_THREADLY_DEMO === "1"
+            ? { id: context.query.community as string }
+            : communityDoc.exists()
           ? JSON.parse(
               safeJsonStringify({ id: communityDoc.id, ...communityDoc.data() }) // needed for dates
             )
